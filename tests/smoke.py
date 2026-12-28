@@ -4,7 +4,7 @@ import os, sys
 from playwright.sync_api import sync_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/'
 SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
-H = '?h=abcdefghijkmnpqrst23'
+H = '?h=abcdefghijkmnpqrst23' + ('' if os.environ.get('INIT') else '&demo=1')
 def check(name, ok): print(('עבר  ' if ok else 'נכשל ') + name); check.bad += not ok
 check.bad = 0
 with sync_playwright() as p:

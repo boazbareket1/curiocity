@@ -1,14 +1,16 @@
 // הגדרות העולם. זה הקובץ היחיד שצריך לערוך כדי לחבר את Firebase.
 // הערכים האלה מזהים את הפרויקט ואינם סודיים; ההגנה נמצאת בכללים שב-firebase/database.rules.json
-export const firebaseConfig = null;
-/* דוגמה:
 export const firebaseConfig = {
-  apiKey: '...', authDomain: '...', databaseURL: 'https://....firebasedatabase.app',
-  projectId: '...', appId: '...'
+  apiKey: 'AIzaSyAbaxzjtb5DizpfELeSx_2te52EOF2Oozg',
+  authDomain: 'curiocity-7084a.firebaseapp.com',
+  databaseURL: 'https://curiocity-7084a-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'curiocity-7084a',
+  storageBucket: 'curiocity-7084a.firebasestorage.app',
+  messagingSenderId: '624323552430',
+  appId: '1:624323552430:web:670f79cb87d072cd1a793f'
 };
-*/
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const FIREBASE_SDK = '13.5.1';
 
 export const voice = {
