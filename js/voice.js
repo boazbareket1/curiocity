@@ -4,10 +4,11 @@ import { voice as cfg } from './config.js';
 
 // כמה שומעים זה את זה, מ-0 עד 1. סימטרי, לכן אותו חישוב קובע גם אם לשלוח.
 export function loudness(a, b) {
-  const ca = a.zone || '', cb = b.zone || '', isC = z => z && z !== 'stage';
+  const ca = a.zone || '', cb = b.zone || '', isC = z => /^c\d/.test(z);
   if (isC(ca) || isC(cb)) return ca === cb ? 1 : 0;          // פינת לחישה סגורה לחלוטין
   if (b.speaker || cb === 'stage') return 1;                  // על הבמה נשמעים בכל החדר
-  const d = Math.hypot(a.x - b.x, (a.y - b.y) * 1.3);
+  if (ca === 'circle' && cb === 'circle') return 1;           // במעגל כולם נשמעים שווה
+  const d = Math.hypot(a.x - b.x, (a.y - b.y) * 2.2);
   return d <= cfg.near ? 1 : d >= cfg.far ? 0 : Math.pow(1 - (d - cfg.near) / (cfg.far - cfg.near), 1.6);
 }
 

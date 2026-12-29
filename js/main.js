@@ -1,5 +1,5 @@
 import { rooms, START } from '../data/rooms.js';
-import { beingSVG, skins, LOOKS, icons, roomSVG, plantSVG } from './art.js';
+import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
 import { VERSION, env } from './config.js';
@@ -10,23 +10,21 @@ document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbe
 /* ---------- כניסה ---------- */
 const me = Object.assign({ name: '', look: Math.floor(Math.random() * LOOKS), skin: Math.floor(Math.random() * 6) }, mem.get('me'));
 const invited = new URLSearchParams(location.search).get('h'); let house = /^[a-z0-9]{16,40}$/.test(invited || '') ? invited : null;
-$('poster').innerHTML = roomSVG(rooms.clearing);
-$('shrubs').innerHTML = [['split', '#d92b73'], ['fan', '#118f86'], ['cup', '#ff6b4a'], ['curl', '#c9e24d'], ['split', '#2b2c7c'], ['bulb', '#8e2a7d'], ['fan', '#d92b73'], ['split', '#118f86']].map(p => plantSVG(...p)).join('');
-$('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש'; $('lead').textContent = house ? 'הזמינו אתכם לבית על כוכב חדש. בחרו דמות והיכנסו.' : 'כוכב חדש של סקרנות. פותחים בית, מזמינים חברים ומדברים.';
+$('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש'; $('lead').textContent = house ? 'הזמינו אתכם לשבת סביב האש. בחרו דמות והיכנסו.' : 'כפר של סקרנות. פותחים מקום, מזמינים חברים ויושבים סביב האש.';
 $('name').value = me.name; $('ver').textContent = VERSION + (env === 'dev' ? ' · עולם ניסיון' : ''); $('demo').hidden = online;
-function drawMe() { $('mirror').innerHTML = beingSVG(me.look, me.skin); $('skins').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === me.skin)); }
+function drawMe() { $('mirror').innerHTML = beingHTML(me.look, me.skin); $('skins').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === me.skin)); }
 skins.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'צבע ' + (i + 1)); b.onclick = () => { me.skin = i; drawMe(); }; $('skins').append(b); });
 $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }; $('next').onclick = () => { me.look = (me.look + 1) % LOOKS; drawMe(); }; drawMe();
 
 /* ---------- מצב ---------- */
 let net, info, self = null, others = {}, bots = {}, moving = false, moveT = 0, pend = null, live = false;
-const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b) });
+const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.') });
 const voice = createVoice({ send: (id, sid, m) => net.signal(id, sid, m), onTalk: t => patch({ talk: t }), onState: people });
 function patch(p) { if (!self) return; Object.assign(self, p); net.update(p); world.being(net.uid, self, true); if ('mic' in p || 'zone' in p) voice.route(all()); }
 const all = () => ({ ...bots, ...others });
 function moved(x, y) { self.x = Math.round(x); self.y = Math.round(y); voice.route(all()); pend = { x: self.x, y: self.y }; flush(); }
 function flush() { const t = Date.now(); if (!pend || !self) return; if (t - moveT < 125) { clearTimeout(flush.t); flush.t = setTimeout(flush, 130); return; } moveT = t; net.update(pend); pend = null; }
-function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z; if (z) $('zone').textContent = z === 'stage' ? 'אתם על הבמה. כל החדר שומע אתכם' : 'פינת לחישה. רק מי שבפינה שומע אתכם'; }
+function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z; if (z) $('zone').textContent = z === 'stage' ? 'אתם בשער. כל המקום שומע אתכם' : z === 'circle' ? 'מעגל השיח. כולם כאן נשמעים שווה' : 'מקום ללחישה. רק מי שכאן שומע אתכם'; }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 4200); }
 
 $('enter').onsubmit = async e => {
@@ -36,12 +34,12 @@ $('enter').onsubmit = async e => {
     net ||= await connect(); if (!house) { house = rand(20); try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {} }
     net.on({ peers: p => { others = p; refresh(); }, objects: l => world.syncObjects(l), signal: (f, sid, to, m) => to === self?.sid && voice.signal(f, sid, m), kicked: () => out('בעל הבית סגר עבורכם את הדלת.'), link: ok => { $('off').hidden = ok || !live; }, error: x => { console.warn(x); toast('הפעולה לא נשמרה. נסו שוב.'); } });
     info = await net.open(house);
-    $('gate').hidden = true; $('game').hidden = false; await land(START); live = true; toast('נגיעה בקרקע מזיזה אתכם. מתקרבים כדי לשמוע.');
+    $('gate').hidden = true; $('game').hidden = false; await land(START); live = true; toast('נגיעה בקרקע כדי ללכת, נגיעה בכרית כדי לשבת.');
   } catch (x) { console.error(x); net?.close?.().catch(() => {}); net = null; $('err').textContent = 'לא הצלחנו לנחות. בדקו את החיבור ונסו שוב.'; }
   $('go').disabled = false; $('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש';
 };
 async function land(id) {
-  const r = rooms[id], x = r.spawn[0] + Math.round(Math.random() * 260 - 130), y = r.spawn[1] + Math.round(Math.random() * 90 - 45);
+  const r = rooms[id], x = r.spawn[0] + Math.round(Math.random() * 180 - 90), y = r.spawn[1] + Math.round(Math.random() * 30 - 10);
   self = { name: me.name, look: me.look, skin: me.skin, x, y, sid: rand(8), mic: voice.on, talk: false, zone: '' };
   world.load(id); world.being(net.uid, self, true); world.fit(); $('room').textContent = r.name; $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await net.enter(id, self); refresh();
 }
@@ -56,10 +54,10 @@ async function out(msg) { live = false; self = null; voice.stop(); micUI(); clos
 
 /* ---------- דמויות הדגמה, רק כשאין שרת ---------- */
 function demoBots(id) {
-  const t = { clearing: [['נגה', 3, 2, 540, 960, 'מה יש בתרמיל הסגול?'], ['אביב', 5, 4, 960, 960, 'בואו לשבת ליד האש'], ['תמר', 2, 1, 330, 690, '']], lagoon: [['ליאור', 1, 5, 420, 1000, 'המים כאן חמימים']] }[id];
-  return Object.fromEntries(t.map(([name, look, skin, x, y, line], i) => ['bot' + i, { bot: true, name: name + ' (הדגמה)', look, skin, x, y, line, hx: x, hy: y, mic: false, zone: '' }]));
+  const S = Object.fromEntries(rooms[id].seats.map(s => [s.id, s]));
+  return Object.fromEntries([['נגה', 3, 2, 's7', 'מה סיקרן אתכם השבוע?'], ['אביב', 5, 1, 's5', 'בואו לשבת, יש מקום'], ['תמר', 0, 3, 's8', '']].map(([name, look, skin, s, line], i) => ['bot' + i, { bot: true, name: name + ' (הדגמה)', look, skin, x: S[s].x, y: S[s].y, line, mic: false, zone: '' }]));
 }
-setInterval(() => { if (!self || online) return; for (const b of Object.values(bots)) { if (Math.random() < .4) { b.x = b.hx + Math.random() * 110 - 55; b.y = b.hy + Math.random() * 60 - 30; } if (b.line && Math.random() < .16) b.say = { text: b.line, t: Date.now() }; } world.syncBeings(all()); }, 1800);
+setInterval(() => { if (!self || online) return; for (const b of Object.values(bots)) if (b.line && Math.random() < .14) b.say = { text: b.line, t: Date.now() }; world.syncBeings(all()); }, 1800);
 
 /* ---------- גיליון תחתון ---------- */
 const sheetEl = $('sheet'); let onClose = null;
@@ -91,7 +89,8 @@ function form(fields, label, done) {
 $('write').onclick = () => sheet({ title: 'לכתוב לכולם', body: form([{ id: 't', label: 'מה תגידו?', max: 160 }], 'להגיד', v => v.t ? (say(v.t), '') : 'כתבו משהו קודם') });
 $('act').onclick = () => sheet({ title: 'לזוז', actions: [['hop', 'קפיצה'], ['sway', 'נענוע'], ['spin', 'סיבוב'], ['nod', 'הנהון']].map(([k, label]) => ({ label, run: () => patch({ act: { k, t: Date.now() } }) })) });
 $('add').onclick = () => sheet({ title: 'להניח בחדר', actions: addable.map(k => ({ label: `${objectTypes[k].name}: ${objectTypes[k].hint}`, keep: true, run: () => addForm(k) })) });
-function addForm(k) { const t = objectTypes[k]; sheet({ title: t.name, body: form(t.fields, 'להניח כאן', async v => { const data = t.make(v); if (typeof data === 'string') return data; try { await net.addObject({ id: 'o' + rand(12), type: k, x: self.x, y: Math.max(480, self.y - 34), data, by: net.uid, byName: self.name, t: Date.now() }); return ''; } catch { return 'לא הצלחנו לשמור. נסו שוב.'; } }) }); }
+const spot = () => { const [x, y] = world.near(self.x + 34, self.y - 6); return { x: Math.round(x), y: Math.round(y) }; };
+function addForm(k) { const t = objectTypes[k]; sheet({ title: t.name, body: form(t.fields, 'להניח כאן', async v => { const data = t.make(v); if (typeof data === 'string') return data; try { await net.addObject({ id: 'o' + rand(12), type: k, ...spot(), data, by: net.uid, byName: self.name, t: Date.now() }); return ''; } catch { return 'לא הצלחנו לשמור. נסו שוב.'; } }) }); }
 $('invite').onclick = async () => {
   const u = new URL(location.href); u.searchParams.set('h', house); const url = u.href;
   if (!online) return toast('זו הדגמה. קישורי הזמנה יעבדו באתר עצמו.');
@@ -106,7 +105,7 @@ $('who').onclick = () => { listOpen = true; const ul = document.createElement('u
 async function people() {
   if (!listOpen || !$('plist')) return; const rows = [];
   for (const [id, d] of Object.entries(all())) {
-    const li = document.createElement('li'), a = document.createElement('span'); a.className = 'mini'; a.innerHTML = beingSVG(d.look, d.skin); const t = document.createElement('span'); const b = document.createElement('b'); b.textContent = d.name; const s = document.createElement('small'), st = voice.state(id), q = st === 'connected' ? await voice.stats(id) : null;
+    const li = document.createElement('li'), a = document.createElement('span'); a.className = 'mini'; a.innerHTML = beingHTML(d.look, d.skin); const t = document.createElement('span'); const b = document.createElement('b'); b.textContent = d.name; const s = document.createElement('small'), st = voice.state(id), q = st === 'connected' ? await voice.stats(id) : null;
     s.textContent = d.bot ? 'דמות הדגמה' : words[st] + (q?.rtt ? `, השהיה ${q.rtt} אלפיות שנייה` : '') + (!d.mic ? ', מיקרופון סגור' : voice.level(id) > .004 ? ', נשמע עכשיו' : ''); t.append(b, s); li.append(a, t);
     if (!d.bot && info.owner === net.uid) { const k = document.createElement('button'); k.type = 'button'; k.textContent = 'להוציא'; k.onclick = () => net.kick(id).then(() => toast(d.name + ' מחוץ לבית.')).catch(() => toast('לא הצלחנו. נסו שוב.')); li.append(k); }
     rows.push(li);

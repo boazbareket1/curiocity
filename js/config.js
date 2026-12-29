@@ -10,13 +10,13 @@ export const firebaseConfig = {
   appId: '1:624323552430:web:670f79cb87d072cd1a793f'
 };
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 export const FIREBASE_SDK = '13.5.1';
 
 export const voice = {
-  near: 150,        // עד המרחק הזה שומעים במלוא העוצמה
-  far: 520,         // מעבר לו לא שומעים
-  maxPeers: 7,      // חיבור ישיר בין דפדפנים מתאים לקבוצה קטנה
+  near: 130,        // עד המרחק הזה שומעים במלוא העוצמה
+  far: 480,         // מעבר לו לא שומעים
+  maxPeers: 9,      // חיבור ישיר בין דפדפנים מתאים לקבוצה קטנה
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }]
 };
 
