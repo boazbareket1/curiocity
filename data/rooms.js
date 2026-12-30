@@ -94,6 +94,7 @@ export const rooms = {
     ],
     fixed: [
       { type: 'trails', id: 'trails', x: 432, y: 716, data: { to: ['village', 'glade', 'caves'] } },
+      { type: 'trails', id: 'trails2', x: 1252, y: 428, data: { to: ['waterfall', 'caves', 'glade'], big: 1.4 } },
       { type: 'pod', id: 'p1', x: 660, y: 668, data: { set: 2 } },
       { type: 'pod', id: 'p2', x: 1140, y: 452, data: { set: 3 } }
     ]
@@ -136,6 +137,61 @@ export const rooms = {
       { type: 'trails', id: 'trails2', x: 1262, y: 545, data: { to: ['dripstone', 'wonder', 'village'], big: 1.2 } },
       { type: 'pod', id: 'p1', x: 645, y: 572, data: { set: 4 } },
       { type: 'pod', id: 'p2', x: 1185, y: 690, data: { set: 1 } }
+    ]
+  },
+  glade: {
+    name: 'קרחת היער', dir: 'assets/glade/', w: 1500, h: 844, sound: { village: .28 }, depth: { y0: 170, k: .2 }, spawn: [700, 720],
+    walk: [
+      [[230, 712], [330, 698], [440, 658], [445, 630], [415, 590], [335, 562], [430, 520], [445, 495], [500, 485], [600, 470], [690, 455], [740, 457], [940, 462], [960, 482], [1080, 494], [1160, 484], [1130, 520], [1110, 550], [1120, 575], [1200, 602], [1330, 628], [1330, 660], [1260, 720], [1200, 780], [1190, 830], [280, 830], [290, 760]],  // הדשא
+      [[655, 470], [700, 442], [690, 425], [700, 405], [740, 393], [733, 376], [713, 362], [745, 360], [778, 395], [745, 412], [732, 440], [745, 465]],  // שביל האור
+      [[712, 452], [672, 448], [590, 427], [520, 428], [445, 432], [420, 420], [450, 410], [520, 410], [600, 416], [650, 414], [705, 424]],  // למרגלות העץ
+      [[480, 500], [430, 492], [250, 476], [205, 463], [150, 432], [130, 418], [163, 390], [173, 365], [158, 345], [178, 333], [202, 345], [208, 370], [192, 395], [170, 424], [215, 450], [260, 462], [440, 478], [500, 488]],  // השביל הנסתר
+      [[1060, 500], [1160, 478], [1240, 454], [1298, 432], [1306, 405], [1296, 380], [1313, 356], [1344, 358], [1328, 382], [1347, 408], [1342, 434], [1290, 457], [1200, 482], [1140, 510], [1100, 525]],
+      [[1160, 520], [1200, 505], [1300, 500], [1400, 508], [1450, 530], [1430, 550], [1380, 562], [1290, 565], [1230, 557], [1165, 538]],  // הבמה
+      [[1108, 578], [1200, 606], [1255, 576], [1240, 548], [1165, 528], [1125, 552]]  // המדרגות אליה
+    ],
+    blocks: [{ x: 618, y: 524, rx: 25, ry: 13 }, { x: 656, y: 517, rx: 25, ry: 13 }, { x: 705, y: 515, rx: 25, ry: 13 }, { x: 758, y: 512, rx: 25, ry: 13 }, { x: 810, y: 513, rx: 25, ry: 13 }, { x: 855, y: 521, rx: 25, ry: 13 }, { x: 906, y: 529, rx: 25, ry: 13 }, { x: 944, y: 549, rx: 25, ry: 13 }, { x: 957, y: 573, rx: 25, ry: 13 }, { x: 934, y: 595, rx: 25, ry: 13 }, { x: 883, y: 610, rx: 25, ry: 13 }, { x: 824, y: 621, rx: 25, ry: 13 }, { x: 741, y: 624, rx: 38, ry: 13 }, { x: 665, y: 620, rx: 25, ry: 13 }, { x: 605, y: 607, rx: 25, ry: 13 }, { x: 563, y: 588, rx: 25, ry: 13 }, { x: 551, y: 563, rx: 25, ry: 13 }, { x: 578, y: 539, rx: 25, ry: 13 }],
+    front: [],
+    seats: [
+      { id: 's0', x: 618, y: 506, z: 533, size: 1, cushion: null },
+      { id: 's1', x: 656, y: 513, z: 526, size: 1, cushion: null },
+      { id: 's2', x: 705, y: 508, z: 524, size: 1, cushion: null },
+      { id: 's3', x: 758, y: 505, z: 521, size: 1, cushion: null },
+      { id: 's4', x: 810, y: 495, z: 522, size: 1, cushion: null },
+      { id: 's5', x: 855, y: 514, z: 530, size: 1, cushion: null },
+      { id: 's6', x: 906, y: 520, z: 538, size: 1, cushion: null },
+      { id: 's7', x: 944, y: 537, z: 558, size: 1, cushion: null },
+      { id: 's8', x: 957, y: 562, z: 582, size: 1, cushion: null },
+      { id: 's9', x: 934, y: 585, z: 604, size: 1, cushion: null },
+      { id: 's10', x: 883, y: 580, z: 619, size: 1, cushion: null },
+      { id: 's11', x: 824, y: 608, z: 630, size: 1, cushion: null },
+      { id: 's12', x: 741, y: 608, z: 633, size: 1, cushion: null },
+      { id: 's13', x: 665, y: 586, z: 629, size: 1, cushion: null },
+      { id: 's14', x: 605, y: 595, z: 616, size: 1, cushion: null },
+      { id: 's15', x: 563, y: 576, z: 597, size: 1, cushion: null },
+      { id: 's16', x: 551, y: 551, z: 572, size: 1, cushion: null },
+      { id: 's17', x: 578, y: 528, z: 548, size: 1, cushion: null },
+      { id: 's18', x: 480, y: 406, z: 414, size: 1, cushion: null }
+    ],
+    zones: [
+      { id: 'c1', name: 'צל העץ העתיק', x: 490, y: 419, rx: 100, ry: 20, sign: [385, 418] },
+      { id: 'c2', name: 'השביל הנסתר', x: 172, y: 400, rx: 85, ry: 68, sign: [190, 452] },
+      { id: 'c3', name: 'שביל האור', x: 738, y: 385, rx: 52, ry: 30, sign: [805, 385] },
+      { id: 'stage', name: 'הבמה הטבעית', x: 1305, y: 533, rx: 160, ry: 40, sign: [1330, 600] },
+      { id: 'circle', name: 'מעגל הקשב', x: 755, y: 566, rx: 250, ry: 92 }
+    ],
+    spots: [
+      { kind: 'homes', label: 'מגרש לבית', rect: [75, 568, 365, 130], sign: [245, 640] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [115, 484, 310, 66], sign: [270, 512] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [435, 436, 230, 44], sign: [550, 458] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [740, 408, 205, 46], sign: [842, 430] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [960, 440, 200, 46], sign: [1060, 462] }
+    ],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 452, y: 752, data: { to: ['village', 'stream', 'workshop'] } },
+      { type: 'trails', id: 'trails2', x: 1205, y: 486, data: { to: ['wonder', 'caves', 'workshop'], big: 1.4 } },
+      { type: 'pod', id: 'p1', x: 560, y: 690, data: { set: 0 } },
+      { type: 'pod', id: 'p2', x: 1060, y: 645, data: { set: 4 } }
     ]
   },
   hut: {
@@ -189,10 +245,11 @@ export const rooms = {
 export const places = {
   village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
   homes: { name: 'שביל הבתים', sign: 'אל שביל הבתים' },
-  stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', to: ['glade', 'caves', 'village'] },
+  stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', to: ['waterfall', 'glade', 'caves', 'village'] },
+  waterfall: { name: 'המפל', sign: 'אל המפל', room: null, to: ['stream', 'glade', 'village'] },
   caves: { name: 'המערות', sign: 'אל המערות', room: 'caves', to: ['dripstone', 'wonder', 'stream', 'village'] },
   dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
-  glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: null, to: ['workshop', 'stream', 'village'] },
+  glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
   workshop: { name: 'סדנת הבנייה', sign: 'אל סדנת הבנייה', room: null, to: ['wonder', 'glade', 'village'] }
 };
