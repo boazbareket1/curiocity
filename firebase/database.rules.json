@@ -10,6 +10,11 @@
               ".read": "auth != null",
               ".write": "auth != null && !data.exists() && newData.val() === auth.uid && $h.length >= 16 && ($env === 'live' || $env === 'dev')"
             },
+            "closed": {
+              ".read": "auth != null",
+              ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
+              ".validate": "newData.isBoolean()"
+            },
             "banned": {
               "$uid": {
                 ".read": "auth != null && auth.uid === $uid",
@@ -19,9 +24,9 @@
             },
             "presence": {
               "$room": {
-                ".read": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists()",
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
                 "$uid": {
-                  ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((auth.uid === $uid && (!newData.exists() || !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists())) || (!newData.exists() && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                  ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((auth.uid === $uid && (!newData.exists() || (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))) || (!newData.exists() && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
                   ".validate": "newData.hasChildren(['name', 'x', 'y', 'sid', 'look', 'skin'])",
                   "name": {
                     ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
@@ -80,9 +85,9 @@
             },
             "objects": {
               "$room": {
-                ".read": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists()",
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
                 "$id": {
-                  ".write": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
                   ".validate": "newData.hasChildren(['id', 'type', 'x', 'y', 'data', 'by', 'byName', 't']) && newData.child('id').val() === $id",
                   "id": {
                     ".validate": "newData.isString()"
@@ -124,7 +129,7 @@
                 ".read": "auth != null && auth.uid === $to",
                 ".write": "auth != null && auth.uid === $to && !newData.exists()",
                 "$id": {
-                  ".write": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((!data.exists() && newData.child('from').val() === auth.uid) || (auth.uid === $to && !newData.exists()))",
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && ((!data.exists() && newData.child('from').val() === auth.uid) || (auth.uid === $to && !newData.exists()))",
                   ".validate": "newData.hasChildren(['from', 'sid', 'toSid', 'msg']) && newData.child('msg').isString() && newData.child('msg').val().length <= 12000"
                 }
               }
@@ -147,9 +152,9 @@
               }
             },
             "homes": {
-              ".read": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists()",
+              ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
               "$uid": {
-                ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists())",
+                ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
                 ".validate": "newData.hasChildren(['h', 'name', 'scene'])",
                 "h": {
                   ".validate": "newData.isString() && newData.val().length <= 40"
@@ -170,7 +175,7 @@
             },
             "items": {
               "shared": {
-                ".read": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists()",
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
                 "$id": {
                   ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
                   ".validate": "newData.hasChildren(['id', 'place', 't']) && newData.child('id').val() === $id",
@@ -247,7 +252,7 @@
             "media": {
               "shared": {
                 "$id": {
-                  ".read": "auth != null && !root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists()",
+                  ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
                   ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
                   ".validate": "newData.isString() && newData.val().length <= 460000 && newData.val().matches(/^(data:image\\/(webp|jpeg|png);base64,.*)?$/)"
                 }

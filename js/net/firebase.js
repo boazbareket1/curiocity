@@ -6,7 +6,7 @@ export default async function (config) {
   const app = A.initializeApp(config), auth = U.getAuth(app), db = D.getDatabase(app);
   if (window.CURIOCITY_EMULATOR) window.CURIOCITY_EMULATOR(U, D, auth, db);
   await auth.authStateReady(); if (!auth.currentUser) await U.signInAnonymously(auth);
-  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false, landed = false; // landed: הרשומה המלאה כבר נשלחה, ומותר לעדכן חלק ממנה
+  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false, canClose = false, landed = false; // landed: הרשומה המלאה כבר נשלחה, ומותר לעדכן חלק ממנה
  
   const top = p => D.ref(db, `worlds/${env}/${p}`), at = p => D.ref(db, `${root}/${p}`), report = e => cb.error?.(e);
   return {
@@ -14,6 +14,9 @@ export default async function (config) {
     async open(h) {
       root = `worlds/${env}/houses/${h}`; let owner = (await D.get(at('owner'))).val();
       if (!owner) { try { await D.set(at('owner'), uid); owner = uid; } catch { owner = (await D.get(at('owner'))).val(); } }
+      let closed = false; canClose = true; try { closed = (await D.get(at('closed'))).val() === true; } catch { canClose = false; } // הכללים בשרת עוד לא עודכנו לביטול קישור
+      if (closed && owner !== uid) throw Object.assign(Error('closed'), { code: 'closed' });
+      if (canClose) houseOffs.push(D.onValue(at('closed'), v => cb.closed?.(v.val() === true), () => {}));
       let meta = null; ready = true; try { meta = (await D.get(at('meta'))).val(); } catch { ready = false; } // הכללים בשרת עוד לא עודכנו לבתים
       await D.remove(at('signal/' + uid)); const list = v => Object.values(v.val() || {}), quiet = () => {};
       if (ready) { houseOffs.push(D.onValue(at('meta'), v => cb.meta?.(v.val()), quiet)); if (meta) { houseOffs.push(D.onValue(at('items/shared'), v => cb.items?.('shared', list(v)), quiet)); if (owner === uid) houseOffs.push(D.onValue(at('items/private'), v => cb.items?.('private', list(v)), quiet)); } else houseOffs.push(D.onValue(at('homes'), v => cb.homes?.(v.val() || {}), quiet)); }
@@ -21,7 +24,7 @@ export default async function (config) {
         D.onValue(at('banned/' + uid), s => s.exists() && cb.kicked?.()),
         D.onChildAdded(at('signal/' + uid), s => { const v = s.val(); cb.signal?.(v.from, v.sid, v.toSid, JSON.parse(v.msg)); D.remove(s.ref); }),
         D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && landed) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } } }));
-      return { owner, meta };
+      return { owner, meta, closed };
     },
     on(o) { cb = o; },
     async enter(r, s) {
@@ -51,6 +54,7 @@ export default async function (config) {
     async media(box, id) { return (await D.get(at(`media/${box}/${id}`))).val(); },
     account: () => ({ google: !auth.currentUser.isAnonymous, email: auth.currentUser.email || '' }),
     async google() { const p = new U.GoogleAuthProvider(); try { await U.linkWithPopup(auth.currentUser, p); return 'linked'; } catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; await U.signInWithCredential(auth, U.GoogleAuthProvider.credentialFromError(e)); return 'switched'; } },
+    get canClose() { return canClose; }, setClosed: v => D.set(at('closed'), v),
     async kick(id) { await D.set(at('banned/' + id), true); await D.remove(at(`presence/${room}/${id}`)); }
   };
 }

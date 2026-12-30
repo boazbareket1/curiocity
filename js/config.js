@@ -10,7 +10,7 @@ export const firebaseConfig = {
   appId: '1:624323552430:web:670f79cb87d072cd1a793f'
 };
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 export const FIREBASE_SDK = '13.5.1';
 
 export const voice = {
