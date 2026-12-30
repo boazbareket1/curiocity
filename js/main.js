@@ -2,7 +2,7 @@ import { rooms, START } from '../data/rooms.js';
 import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
-import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createTravel } from './travel.js'; import { shareSheet } from './share.js';
+import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js';
 const $ = id => document.getElementById(id), rand = k => { const a = crypto.getRandomValues(new Uint8Array(k)); return Array.from(a, v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
@@ -23,7 +23,9 @@ $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }
 let net, info, self = null, others = {}, bots = {}, moving = false, moveT = 0, pend = null, live = false;
 const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), spot: k => homes.spot(k), slot: (i, it) => homes.slot(i, it) });
 const voice = createVoice({ send: (id, sid, m) => net.signal(id, sid, m), onTalk: t => patch({ talk: t }), onState: people });
-const travel = createTravel($('veil'), () => voice.audio());
+const travel = createTravel($('veil'), () => voice.audio()), ambience = createAmbience(() => voice.audio());
+function soundUI() { $('sound').innerHTML = ambience.off ? icons.soundOff : icons.sound; $('sound').setAttribute('aria-pressed', !ambience.off); }
+$('sound').onclick = () => { toast(ambience.toggle() ? 'צלילי הרקע כבויים. את החברים ממשיכים לשמוע.' : 'צלילי הרקע פועלים.'); soundUI(); }; soundUI();
 function patch(p) { if (!self) return; Object.assign(self, p); net.update(p); world.being(net.uid, self, true); if ('mic' in p || 'zone' in p) voice.route(all()); }
 const all = () => ({ ...bots, ...others });
 function moved(x, y) { self.x = Math.round(x); self.y = Math.round(y); voice.route(all()); pend = { x: self.x, y: self.y }; flush(); }
@@ -47,7 +49,7 @@ const title = () => { $('room').textContent = info?.meta?.name || rooms[world.ro
 async function land(id) {
   const r = rooms[id], x = r.spawn[0] + Math.round(Math.random() * 180 - 90), y = r.spawn[1] + Math.round(Math.random() * 30 - 10);
   self = { name: me.name, look: me.look, skin: me.skin, x, y, sid: rand(8), mic: voice.on, talk: false, zone: '' };
-  world.load(id); world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home) mem.set('village', house); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await net.enter(id, self); refresh();
+  world.load(id); ambience.play(r.sound); $('sound').hidden = !r.sound; world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home) mem.set('village', house); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await net.enter(id, self); refresh();
 }
 function refresh() { if (!self) return; const a = all(); world.syncBeings(a); voice.sync({ ...self, id: net.uid, get x() { return self.x; }, get y() { return self.y; }, get zone() { return self.zone; } }, a); $('count').textContent = Object.keys(a).length + 1; people(); }
 setInterval(() => { if (self && !$('game').hidden) refresh(); }, 5000);
@@ -63,7 +65,7 @@ async function go(h) { // מעבר לבית אחר או חזרה לכפר
   try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {}
   await travel.open(info?.meta); moving = false;
 }
-async function out(msg) { live = false; self = null; voice.stop(); micUI(); closeSheet(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
+async function out(msg) { ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
 
 /* ---------- דמויות הדגמה, רק כשאין שרת ---------- */
 function demoBots(id) {
@@ -94,7 +96,7 @@ const app = { sheet, say, teleport, toast, homes: () => homes.open() };
 /* ---------- סרגל הפעולות ---------- */
 function micUI() { const b = $('mic'); b.innerHTML = voice.on ? icons.mic : icons.micOff; b.append(Object.assign(document.createElement('span'), { textContent: voice.on ? 'פתוח' : 'מושתק' })); b.setAttribute('aria-pressed', voice.on); b.setAttribute('aria-label', voice.on ? 'להשתיק את המיקרופון' : 'לפתוח את המיקרופון'); }
 micUI();
-$('mic').onclick = async () => { try { await voice.setMic(!voice.on); patch({ mic: voice.on }); micUI(); } catch (e) { toast(e.name === 'NotAllowedError' && online ? 'המיקרופון חסום. אשרו אותו בהגדרות האתר בדפדפן.' : online ? 'לא נמצא מיקרופון זמין.' : 'המיקרופון יעבוד באתר עצמו, לא בהדגמה.'); } };
+$('mic').onclick = async () => { try { await voice.setMic(!voice.on); patch({ mic: voice.on }); micUI(); ambience.duck(voice.on); } catch (e) { toast(e.name === 'NotAllowedError' && online ? 'המיקרופון חסום. אשרו אותו בהגדרות האתר בדפדפן.' : online ? 'לא נמצא מיקרופון זמין.' : 'המיקרופון יעבוד באתר עצמו, לא בהדגמה.'); } };
 function form(fields, label, done) {
   const f = document.createElement('form'); for (const d of fields) { const l = document.createElement('label'); l.textContent = d.label; const i = document.createElement(d.long ? 'textarea' : 'input'); i.name = d.id; if (d.file) { i.type = 'file'; i.accept = 'image/*'; } else i.maxLength = d.max; if (d.value) i.value = d.value; if (d.check) { i.type = 'checkbox'; i.checked = true; l.className = 'check'; } if (d.url) { i.inputMode = 'url'; i.dir = 'ltr'; } if (d.long) i.rows = 3; l.append(i); f.append(l); }
   const er = document.createElement('p'); er.className = 'err'; er.setAttribute('role', 'alert'); const b = document.createElement('button'); b.className = 'main'; b.textContent = label; f.append(er, b);
@@ -128,4 +130,4 @@ async function people() {
   }
   const ul = $('plist'); if (!ul) return; if (!rows.length) { const li = document.createElement('li'); li.textContent = 'רק אתם כאן. שלחו הזמנה לחברים.'; rows.push(li); } ul.replaceChildren(...rows);
 }
-window.__curio = { world, voice, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, go };
+window.__curio = { world, voice, ambience, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, go };

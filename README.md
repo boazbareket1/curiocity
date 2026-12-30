@@ -39,7 +39,8 @@
 
 | גרסה | commit |
 |---|---|
-| 0.5.4, הקריאה העמוקה היא הצליל הראשי | הנוכחית |
+| 0.6.0, צלילי רקע לכפר ולנחל | הנוכחית |
+| 0.5.4, הקריאה העמוקה היא הצליל הראשי | `ccbd497` |
 | 0.5.3, קריאות ציפור חלשות יותר | `57319d4` |
 | 0.5.2, קריאת ציפור רביעית | `df242b3` |
 | 0.5.1, תיקוני כניסה ורשימת בתים חיה | `977c742` |
@@ -55,3 +56,7 @@
 `js/vendor/qrcode.js` הוא qrcode-generator, ברישיון MIT.
 
 הגופנים Suez One ו-Alef מופצים ברישיון SIL OFL, המצורף בתיקיית `fonts`.
+
+## קרדיטים לצלילים
+
+הקלטת הנחל: gluckose, [Freesound 333987](https://freesound.org/people/gluckose/sounds/333987/), CC0. ציפורי הרקע: kvgarlic, [Freesound 156826](https://freesound.org/people/kvgarlic/sounds/156826/), CC0. שתיהן נלקחו מפרויקט [Blanket](https://github.com/rafaelmardojai/blanket). קריאות ציפורי הג'ונגל נוצרו בקוד (`tools/birds.py`).

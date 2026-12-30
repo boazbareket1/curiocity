@@ -91,3 +91,5 @@ dialog label{margin-bottom:12px}.media{margin-bottom:14px}.media img{display:blo
 .postcard{margin:0 auto 12px;max-width:340px}.postcard img{display:block;width:100%;border-radius:6px;box-shadow:0 6px 18px #0b140b55}.qr{background:#fff;border-radius:8px;padding:8px}.qr svg{display:block;width:100%;height:auto}.note-line{margin:0 0 14px;font-size:.92rem;text-align:center;text-wrap:balance}
 a.main{display:grid;place-items:center;text-decoration:none}
 @media(prefers-reduced-motion:reduce){#veil .leaves{display:none}#veil,#veil.shut{transition:background .2s!important}}
+
+#sound{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 184px);inset-inline-start:10px;width:48px;height:48px;display:grid;place-items:center;background:var(--deep);color:#fff;border-radius:14px;z-index:5}#sound[aria-pressed=false]{opacity:.75}#sound[hidden]{display:none}
