@@ -10,7 +10,7 @@ export function createTravel(veil, sound) {
     for (const side of ['l', 'r']) { for (let k = 0; k < 11; k++) put(side, k * 10.5 - 2 + r() * 5, 62 + r() * 56, 52 + r() * 18, false, kinds[Math.floor(r() * 4)]); for (let k = 0; k < 4; k++) put(side, 8 + k * 29 + r() * 8, 58 + r() * 62, 62 + r() * 16, true, kinds[k % 2]); }
   }
   // קריאת ציפור אחרת בכל מעבר. להחלפה בהקלטה: קובץ אחר ב-assets/sounds ורשימה מעודכנת כאן.
-  const calls = ['bird0.mp3', 'bird1.mp3', 'bird2.mp3'], ready = {}; let turn = Math.floor(Math.random() * calls.length);
+  const calls = ['bird0.mp3', 'bird1.mp3', 'bird2.mp3', 'bird3.mp3'], ready = {}; let turn = Math.floor(Math.random() * calls.length);
   async function bird() { const c = sound(); if (!c) return; const f = calls[turn = (turn + 1) % calls.length]; try { const b = await (ready[f] ||= fetch('assets/sounds/' + f).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a))), s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = .34; s.connect(v); v.connect(c.destination); s.start(); } catch (e) { delete ready[f]; console.warn('sound', e); } }
   return {
     async shut() { build(); veil.hidden = false; void veil.offsetWidth; veil.classList.add('shut'); bird(); await wait(still.matches ? 260 : 950); },
