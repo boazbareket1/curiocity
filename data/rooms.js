@@ -98,6 +98,46 @@ export const rooms = {
       { type: 'pod', id: 'p2', x: 1140, y: 452, data: { set: 3 } }
     ]
   },
+  caves: {
+    name: 'המערות', dir: 'assets/caves/', w: 1500, h: 844, depth: { y0: 170, k: .23 }, spawn: [600, 745],
+    walk: [
+      [[250, 737], [310, 692], [530, 667], [560, 657], [700, 657], [760, 668], [1000, 668], [1090, 682], [1140, 668], [1190, 645], [1245, 698], [1200, 728], [1110, 775], [1080, 808], [560, 830], [420, 808], [330, 770]],  // החול
+      [[540, 670], [535, 640], [528, 605], [640, 595], [625, 630], [632, 670]],  // המדרגות
+      [[390, 548], [330, 502], [440, 537], [560, 540], [660, 527], [682, 545], [668, 575], [628, 600], [530, 612], [465, 602], [400, 575]],  // הבמה העגולה
+      [[398, 572], [330, 527], [280, 492], [235, 467], [180, 440], [112, 407], [97, 384], [130, 387], [200, 420], [270, 450], [320, 480], [370, 510], [450, 540]],  // המנהרה המוארת
+      [[1140, 672], [1195, 638], [1228, 600], [1215, 568], [1130, 548], [1060, 522], [1000, 498], [945, 477], [930, 456], [960, 457], [990, 478], [1050, 497], [1150, 518], [1240, 510], [1300, 485], [1330, 465], [1385, 446], [1412, 447], [1400, 468], [1340, 498], [1315, 540], [1310, 590], [1290, 640], [1250, 698], [1180, 705]]
+    ],
+    blocks: [{ x: 823, y: 706, rx: 38, ry: 17 }, { x: 920, y: 698, rx: 52, ry: 26 }, { x: 1018, y: 715, rx: 44, ry: 20 }, { x: 951, y: 748, rx: 42, ry: 18 }],
+    front: [],
+    glints: [[930, 620, 150, 28], [868, 572, 14, 10], [790, 520, 24, 10]],
+    seats: [
+      { id: 's0', x: 823, y: 696, z: 724, size: 1, cushion: null },
+      { id: 's1', x: 917, y: 685, z: 725, size: 1, cushion: null },
+      { id: 's2', x: 1017, y: 704, z: 736, size: 1, cushion: null },
+      { id: 's3', x: 951, y: 738, z: 767, size: 1, cushion: null },
+      { id: 's4', x: 725, y: 738, z: 738, size: 1, cushion: 1 },
+      { id: 's5', x: 830, y: 793, z: 793, size: 1, cushion: 0 },
+      { id: 's6', x: 1080, y: 772, z: 772, size: 1, cushion: 3 },
+      { id: 's7', x: 550, y: 582, z: 582, size: 1, cushion: 2 }
+    ],
+    zones: [
+      { id: 'c1', name: 'המנהרה המוארת', x: 200, y: 432, rx: 135, ry: 62, sign: [215, 492] },
+      { id: 'c2', name: 'הפתח אל הג׳ונגל', x: 1365, y: 462, rx: 85, ry: 42, sign: [1395, 535] },
+      { id: 'stage', name: 'הבמה העגולה', x: 535, y: 572, rx: 160, ry: 48, sign: [580, 645] },
+      { id: 'circle', name: 'מעגל השיח', x: 900, y: 735, rx: 290, ry: 105 }
+    ],
+    spots: [
+      { kind: 'homes', label: 'מגרש לבית', rect: [118, 575, 190, 150], sign: [212, 690] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [440, 395, 245, 115], sign: [500, 480] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [900, 350, 200, 95], sign: [1000, 430] }
+    ],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 385, y: 762, data: { to: ['village', 'stream', 'dripstone'] } },
+      { type: 'trails', id: 'trails2', x: 1262, y: 545, data: { to: ['dripstone', 'wonder', 'village'], big: 1.2 } },
+      { type: 'pod', id: 'p1', x: 645, y: 572, data: { set: 4 } },
+      { type: 'pod', id: 'p2', x: 1185, y: 690, data: { set: 1 } }
+    ]
+  },
   hut: {
     name: 'בקתת במבוק', home: true, dir: 'assets/hut/', w: 1500, h: 844, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
     walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
@@ -150,7 +190,8 @@ export const places = {
   village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
   homes: { name: 'שביל הבתים', sign: 'אל שביל הבתים' },
   stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', to: ['glade', 'caves', 'village'] },
-  caves: { name: 'המערות', sign: 'אל המערות', room: null, to: ['wonder', 'stream', 'village'] },
+  caves: { name: 'המערות', sign: 'אל המערות', room: 'caves', to: ['dripstone', 'wonder', 'stream', 'village'] },
+  dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: null, to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
   workshop: { name: 'סדנת הבנייה', sign: 'אל סדנת הבנייה', room: null, to: ['wonder', 'glade', 'village'] }
