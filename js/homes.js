@@ -13,6 +13,7 @@ export function createHomes(c) {
   const pic = m => el('img', { src: `assets/outside/${outsides[m.out || m.scene] ? m.out || m.scene : 'hut'}.webp`, alt: '' }), inner = s => el('img', { src: `assets/${s}/small.webp`, alt: '' });
 
   /* ---------- רשימת הבתים ---------- */
+  let showing = false;
   async function open() {
     const net = c.net(); if (!net.ready) return c.sheet({ title: 'הבתים', text: 'הבתים ייפתחו אחרי עדכון הכללים ב־Firebase.' });
     let mine = null, meta = null; try { mine = (await net.profile()).home || null; if (mine) meta = await net.homeMeta(mine); } catch (e) { return fail(e); }
@@ -21,7 +22,7 @@ export function createHomes(c) {
     const acts = []; if (!meta) acts.push({ label: 'לבחור לעצמי בית', main: true, keep: true, run: () => pick() });
     else { const on = !!list[net.uid]; acts.push({ label: on ? 'להסתיר את הבית שלי מהכפר הזה' : 'להציג את הבית שלי בכפר הזה', run: () => net.listHome(c.house(), on ? null : { h: mine, ...meta }).then(() => c.toast(on ? 'הבית כבר לא מופיע בכפר.' : 'הבית מופיע עכשיו בכפר.')).catch(fail) }); if (!net.account().google) acts.push(google()); }
     if (!ul.children.length) ul.append(el('li', { textContent: 'עוד אין כאן בתים. אפשר להיות הראשונים.' }));
-    c.sheet({ title: 'הבתים', body: ul, actions: acts });
+    c.sheet({ title: 'הבתים', body: ul, actions: acts, onClose: () => { showing = false; } }); showing = true;
   }
   const google = () => ({ label: 'לשמור את הבית עם חשבון Google', run: () => c.net().google().then(r => { if (r === 'switched') return location.reload(); c.toast('הבית שמור בחשבון Google שלכם.'); }).catch(e => { console.warn(e); if (/popup-closed|cancelled/.test(e.code)) return; c.toast(e.code === 'auth/operation-not-allowed' ? 'כניסה עם Google עוד לא הופעלה באתר.' : 'החיבור ל־Google לא הצליח. נסו שוב.'); }) });
 
@@ -75,7 +76,7 @@ export function createHomes(c) {
     if (!l.length) ul.append(el('li', { textContent: 'הקיר והמדף שלכם עוד ריקים.' })); c.sheet({ title: 'מה להביא מהבית?', body: ul });
   }
   return {
-    open, add: () => add(), bring, paint, reset() { list = {}; items = { shared: [], private: [] }; }, setList(l) { list = l; }, setItems(b, l) { items[b] = l; paint(); if (b === 'shared' && want && l.some(o => o.id === want)) { const it = l.find(o => o.id === want); want = null; setTimeout(() => show(it), 4200); } }, get items() { return items; },
+    open, add: () => add(), bring, paint, reset() { list = {}; items = { shared: [], private: [] }; }, setList(l) { const same = JSON.stringify(l) === JSON.stringify(list); list = l; if (showing && !same) open(); }, setItems(b, l) { items[b] = l; paint(); if (b === 'shared' && want && l.some(o => o.id === want)) { const it = l.find(o => o.id === want); want = null; setTimeout(() => show(it), 4200); } }, get items() { return items; },
     slot(i, it) { it ? show(it) : own() && add('wall', i); },
     spot(k) { if (k === 'homes') open(); else if (k === 'shelf') lister('shelf'); else if (k === 'drawer') own() ? lister('drawer') : c.toast('המגירה פרטית. רק בעל הבית פותח אותה.'); else if (k === 'exit') { const v = c.village(); c.go(v || c.rand(20)); } }
   };

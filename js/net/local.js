@@ -13,7 +13,7 @@ export default async function () {
     if (m.k === 'bye' && peers[m.from]) { delete peers[m.from]; tell(); }
     if (m.k === 'sig' && m.to === uid) cb.signal?.(m.from, m.sid, m.toSid, m.msg);
     if (m.k === 'obj' && m.room === room) { const all = store.get(key()) || {}; if (m.o) all[m.id] = m.o; else delete all[m.id]; mem[key()] = all; cb.objects?.(objs()); }
-    if (m.k === 'sync') push();
+    if (m.k === 'sync') { push(); setTimeout(push, 250); } // האחסון מגיע ללשונית השנייה באיחור קל
     if (m.k === 'kick' && m.to === uid) cb.kicked?.();
   }
   return {

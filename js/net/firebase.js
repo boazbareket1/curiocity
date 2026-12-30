@@ -6,7 +6,8 @@ export default async function (config) {
   const app = A.initializeApp(config), auth = U.getAuth(app), db = D.getDatabase(app);
   if (window.CURIOCITY_EMULATOR) window.CURIOCITY_EMULATOR(U, D, auth, db);
   await auth.authStateReady(); if (!auth.currentUser) await U.signInAnonymously(auth);
-  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false;
+  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false, landed = false; // landed: הרשומה המלאה כבר נשלחה, ומותר לעדכן חלק ממנה
+ 
   const top = p => D.ref(db, `worlds/${env}/${p}`), at = p => D.ref(db, `${root}/${p}`), report = e => cb.error?.(e);
   return {
     uid,
@@ -19,18 +20,18 @@ export default async function (config) {
       houseOffs.push(
         D.onValue(at('banned/' + uid), s => s.exists() && cb.kicked?.()),
         D.onChildAdded(at('signal/' + uid), s => { const v = s.val(); cb.signal?.(v.from, v.sid, v.toSid, JSON.parse(v.msg)); D.remove(s.ref); }),
-        D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && state) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } } }));
+        D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && landed) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } } }));
       return { owner, meta };
     },
     on(o) { cb = o; },
     async enter(r, s) {
-      room = r; state = { ...s }; mine = at(`presence/${r}/${uid}`); await D.onDisconnect(mine).remove(); await D.set(mine, state);
+      room = r; state = { ...s }; mine = at(`presence/${r}/${uid}`); await D.onDisconnect(mine).remove(); landed = true; await D.set(mine, { ...state });
       offs.push(
         D.onValue(at('presence/' + r), v => { const all = v.val() || {}; delete all[uid]; cb.peers?.(all); }, report),
         D.onValue(at('objects/' + r), v => cb.objects?.(Object.values(v.val() || {})), report));
     },
-    update(p) { if (!mine) return; Object.assign(state, p); D.update(mine, p).catch(report); },
-    async leave() { offs.splice(0).forEach(f => f()); const m = mine; mine = null; if (m) { await D.remove(m).catch(() => {}); D.onDisconnect(m).cancel(); } },
+    update(p) { if (!mine) return; Object.assign(state, p); if (landed) D.update(mine, p).catch(report); },
+    async leave() { offs.splice(0).forEach(f => f()); const m = mine; mine = null; landed = false; if (m) { await D.remove(m).catch(() => {}); D.onDisconnect(m).cancel(); } },
     async close() { await this.leave(); houseOffs.splice(0).forEach(f => f()); },
     addObject: o => D.set(at(`objects/${room}/${o.id}`), o),
     removeObject: id => D.remove(at(`objects/${room}/${id}`)),
