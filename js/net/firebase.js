@@ -6,19 +6,21 @@ export default async function (config) {
   const app = A.initializeApp(config), auth = U.getAuth(app), db = D.getDatabase(app);
   if (window.CURIOCITY_EMULATOR) window.CURIOCITY_EMULATOR(U, D, auth, db);
   await auth.authStateReady(); if (!auth.currentUser) await U.signInAnonymously(auth);
-  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], sid;
-  const at = p => D.ref(db, `${root}/${p}`), report = e => cb.error?.(e);
+  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false;
+  const top = p => D.ref(db, `worlds/${env}/${p}`), at = p => D.ref(db, `${root}/${p}`), report = e => cb.error?.(e);
   return {
     uid,
     async open(h) {
       root = `worlds/${env}/houses/${h}`; let owner = (await D.get(at('owner'))).val();
       if (!owner) { try { await D.set(at('owner'), uid); owner = uid; } catch { owner = (await D.get(at('owner'))).val(); } }
-      await D.remove(at('signal/' + uid));
+      let meta = null; ready = true; try { meta = (await D.get(at('meta'))).val(); } catch { ready = false; } // הכללים בשרת עוד לא עודכנו לבתים
+      await D.remove(at('signal/' + uid)); const list = v => Object.values(v.val() || {}), quiet = () => {};
+      if (ready) { houseOffs.push(D.onValue(at('meta'), v => cb.meta?.(v.val()), quiet)); if (meta) { houseOffs.push(D.onValue(at('items/shared'), v => cb.items?.('shared', list(v)), quiet)); if (owner === uid) houseOffs.push(D.onValue(at('items/private'), v => cb.items?.('private', list(v)), quiet)); } else houseOffs.push(D.onValue(at('homes'), v => cb.homes?.(v.val() || {}), quiet)); }
       houseOffs.push(
         D.onValue(at('banned/' + uid), s => s.exists() && cb.kicked?.()),
         D.onChildAdded(at('signal/' + uid), s => { const v = s.val(); cb.signal?.(v.from, v.sid, v.toSid, JSON.parse(v.msg)); D.remove(s.ref); }),
         D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && state) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } } }));
-      return { owner };
+      return { owner, meta };
     },
     on(o) { cb = o; },
     async enter(r, s) {
@@ -33,6 +35,21 @@ export default async function (config) {
     addObject: o => D.set(at(`objects/${room}/${o.id}`), o),
     removeObject: id => D.remove(at(`objects/${room}/${id}`)),
     signal(to, toSid, msg) { D.push(at('signal/' + to), { from: uid, sid: state.sid, toSid, msg: JSON.stringify(msg) }).catch(report); },
+    /* בתים ותכנים */
+    get ready() { return ready; },
+    async profile() { return (await D.get(top('users/' + uid))).val() || {}; },
+    async createHome(h, meta) { await D.set(top(`houses/${h}/owner`), uid); await D.set(top(`houses/${h}/meta`), meta); await D.set(top('users/' + uid), { home: h }); },
+    async homeMeta(h) { return (await D.get(top(`houses/${h}/meta`))).val(); },
+    setMeta: (h, meta) => D.set(top(`houses/${h}/meta`), meta),
+    listHome: (village, entry) => D.set(top(`houses/${village}/homes/${uid}`), entry),
+    async peek(h) { return Object.values((await D.get(top(`houses/${h}/items/shared`))).val() || {}); },
+    async saveItem(box, item, media) { if (media) await D.set(at(`media/${box}/${item.id}`), media); await D.set(at(`items/${box}/${item.id}`), item); },
+    saveItemTo: (h, item) => D.set(top(`houses/${h}/items/shared/${item.id}`), item),
+    addObjectTo: (h, r, o) => D.set(top(`houses/${h}/objects/${r}/${o.id}`), o),
+    async removeItem(box, id) { await D.remove(at(`items/${box}/${id}`)); await D.remove(at(`media/${box}/${id}`)); },
+    async media(box, id) { return (await D.get(at(`media/${box}/${id}`))).val(); },
+    account: () => ({ google: !auth.currentUser.isAnonymous, email: auth.currentUser.email || '' }),
+    async google() { const p = new U.GoogleAuthProvider(); try { await U.linkWithPopup(auth.currentUser, p); return 'linked'; } catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; await U.signInWithCredential(auth, U.GoogleAuthProvider.credentialFromError(e)); return 'switched'; } },
     async kick(id) { await D.set(at('banned/' + id), true); await D.remove(at(`presence/${room}/${id}`)); }
   };
 }

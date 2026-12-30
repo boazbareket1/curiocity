@@ -8,7 +8,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)'), CELL = 9, BAR = 74;
 
 export function createWorld(view, hooks) {
   const cam = el('div', 'cam', view), bg = el('img', 'bg', cam), layer = el('div', 'layer', cam); bg.alt = ''; bg.draggable = false;
-  let room, roomId, scale = 1, beings = new Map(), objs = new Map(), seats = [], me = null, seat = null, last = 0, goal = null, keys = new Set(), zone = '', camX = 0, camY = 0, look = [0, 0], fx = null, grid, gw, gh;
+  let room, roomId, scale = 1, beings = new Map(), objs = new Map(), seats = [], me = null, seat = null, last = 0, goal = null, keys = new Set(), zone = '', camX = 0, camY = 0, look = [0, 0], fx = null, grid, gw, gh, slots = [], shelfEls = [];
   const tall = y => Math.max(16, room.depth.k * (y - room.depth.y0));
 
   function fit() { if (!room) return; scale = Math.max(view.clientWidth / room.w, (view.clientHeight - BAR) / room.h); follow(1); }
@@ -37,9 +37,12 @@ export function createWorld(view, hooks) {
     cam.style.width = room.w + 'px'; cam.style.height = room.h + 'px'; bg.src = room.dir + 'scene.webp'; buildGrid();
     for (const f of room.front) { const i = el('img', 'front', layer); i.src = room.dir + f.src; i.alt = ''; i.draggable = false; i.style.cssText = `left:${f.x}px;top:${f.y}px;width:${f.w}px;z-index:${f.z}`; }
     seats = room.seats.map(s => {
-      const h = tall(s.z) * s.size, b = el('button', 'seat', layer); b.type = 'button'; b.innerHTML = thing('c' + s.cushion); b.style.cssText = `left:${s.x}px;top:${s.y}px;width:${(h * .88).toFixed(1)}px;z-index:${s.z}`;
+      const h = tall(s.z) * s.size, b = el('button', 'seat', layer); b.type = 'button'; if (s.cushion === null) b.classList.add('bare'); else b.innerHTML = thing('c' + s.cushion); b.style.cssText = `left:${s.x}px;top:${s.y}px;width:${(h * .88).toFixed(1)}px;z-index:${s.z}`;
       b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; sit(s.id); }); const f = room.fire || s; return { ...s, h, b, from: near(s.x + (f.x - s.x) * (s.z - s.y > 3 ? .24 : 0), s.y + (f.y - s.y) * (s.z - s.y > 3 ? .24 : 0) + (s.z - s.y > 3 ? 0 : 6)) }; });
     for (const z of room.zones) if (z.sign) { const s = el('div', 'sign', layer); s.textContent = z.name; s.style.cssText = `left:${z.sign[0]}px;top:${z.sign[1]}px;z-index:${Math.round(z.sign[1])}`; }
+    for (const s of room.spots || []) { const b = el('button', 'spot ' + s.kind, layer), [x, y, w, h] = s.rect; b.type = 'button'; b.setAttribute('aria-label', s.label); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; if (s.kind === 'exit') goTo(x + w / 2, y + h, () => hooks.spot(s.kind)); else hooks.spot(s.kind); }); if (s.sign) { const g = el('div', 'sign', layer); g.textContent = s.label; g.style.cssText = `left:${s.sign[0]}px;top:${s.sign[1]}px;z-index:3`; } }
+    slots = (room.slots || []).map(([x, y, w, h], i) => { const b = el('button', 'slot', layer); b.type = 'button'; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--w:${w}px`; b.addEventListener('click', e => { e.stopPropagation(); if (!dragged) hooks.slot(i, b.item || null); }); return b; });
+    shelfEls = (room.shelf || []).map(([x, y]) => { const i = el('i', 'token', layer); i.style.cssText = `left:${x}px;top:${y}px`; return i; });
     fx = createFx(layer, room); for (const o of room.fixed) addObject(o); seatUI(); fit();
   }
 
@@ -50,6 +53,12 @@ export function createWorld(view, hooks) {
   function sit(id) { const s = seats.find(q => q.id === id); if (!s || seat === s) return; if (holder(s)) return hooks.busy(); goTo(...s.from, () => { if (holder(s)) return hooks.busy(); seat = s; me.x = s.x; me.y = s.y; hop(me); seatUI(); hooks.moved(s.x, s.y); checkZone(); }); }
   function stand() { if (!seat) return; [me.x, me.y] = seat.from; seat = null; hop(me); seatUI(); hooks.moved(me.x, me.y); }
   function hop(b) { b.art.classList.remove('hop'); void b.art.offsetWidth; b.art.classList.add('hop'); }
+
+  /* תכנים אישיים: מסגרות ומדף */
+  function setItems(items, own, face) {
+    slots.forEach((b, i) => { const it = items.find(o => o.place === 'wall' && o.slot === i) || null; b.item = it; b.classList.toggle('full', !!it); b.disabled = !it && !own; b.setAttribute('aria-label', it ? it.title || 'תמונה' : 'מסגרת ריקה. לתלות כאן'); b.replaceChildren(...(it ? [face(it)] : own ? [Object.assign(document.createElement('b'), { textContent: '+' })] : [])); });
+    const s = items.filter(o => o.place === 'shelf'); shelfEls.forEach((e, i) => { e.innerHTML = s[i] ? thing(/youtu|spotify|soundcloud|music|podcast/.test(s[i].url || '') ? 'disc' : 'book') : ''; });
+  }
 
   /* חפצים */
   function addObject(o) {
@@ -114,5 +123,5 @@ export function createWorld(view, hooks) {
     fx?.(t); follow(still.matches || dragged && drag ? 1 : Math.min(1, dt * 5)); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { load, fit, being, syncBeings, syncObjects, goTo, sit, near, get me() { return me; }, get seat() { return seat?.id || null; }, get room() { return room; }, get roomId() { return roomId; }, get zone() { return zone; }, beings };
+  return { load, fit, setItems, being, syncBeings, syncObjects, goTo, sit, near, get me() { return me; }, get seat() { return seat?.id || null; }, get room() { return room; }, get roomId() { return roomId; }, get zone() { return zone; }, beings };
 }

@@ -42,17 +42,85 @@ export const rooms = {
     ],
     zones: [
       { id: 'c1', name: 'גשר הלחישות', x: 955, y: 539, rx: 192, ry: 30, sign: [1010, 490] },
-      { id: 'c2', name: 'פינת הסוכות', x: 1089, y: 451, rx: 76, ry: 36, sign: [1101, 402] },
+      { id: 'c2', name: 'פינת הסוכות', x: 1089, y: 451, rx: 76, ry: 36, sign: [1200, 474] },
       { id: 'stage', name: 'במת השער', x: 1124, y: 670, rx: 146, ry: 42, sign: [1124, 618] },
       { id: 'circle', name: 'מעגל השיח', x: 434, y: 635, rx: 384, ry: 128 }
     ],
+    spots: [ // אזורים בצילום שאפשר לגעת בהם
+      { kind: 'homes', label: 'הבתים', rect: [588.1, 215.5, 285.3, 227.1] },
+      { kind: 'homes', label: 'הבתים', rect: [1106.4, 279.5, 174.7, 163.0] }
+    ],
     fixed: [
-      { type: 'pod', id: 'p1', x: 827, y: 751, data: { set: 0 } },
-      { type: 'pod', id: 'p2', x: 1229, y: 751, data: { set: 1 } },
-      { type: 'pod', id: 'p3', x: 1095, y: 492, data: { set: 2 } }
+      { type: 'pod', id: 'p1', x: 1234, y: 748, data: { set: 0 } },
+      { type: 'pod', id: 'p2', x: 400, y: 822, data: { set: 1 } },
+      { type: 'trails', id: 'trails', x: 868, y: 738, data: { to: ['homes', 'stream', 'caves'] } },
+      { type: 'trails', id: 'trails2', x: 1112, y: 503, data: { to: ['glade', 'wonder', 'workshop'], big: 1.4 } },
+      { type: 'pod', id: 'p3', x: 1066, y: 432, data: { set: 2 } }
     ]
+  },
+  hut: {
+    name: 'בקתת במבוק', home: true, dir: 'assets/hut/', w: 1500, h: 844, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
+    walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
+    blocks: [], front: [],
+    seats: [
+      { id: 's0', x: 728, y: 769, z: 769, size: 1, cushion: 0 },
+      { id: 's1', x: 949, y: 716, z: 717, size: 1, cushion: 3 },
+      { id: 's2', x: 1048, y: 798, z: 798, size: 1, cushion: 1 },
+      { id: 's3', x: 501, y: 693, z: 694, size: 1, cushion: 2 },
+      { id: 's4', x: 373, y: 774, z: 775, size: 1, cushion: 3 },
+      { id: 's5', x: 699, y: 658, z: 659, size: 1, cushion: 1 }
+    ],
+    zones: [{ id: 'circle', quiet: true, x: 750, y: 600, rx: 2000, ry: 2000 }], // בבית כולם נשמעים שווה
+    slots: [[323.2, 207.3, 111.8, 135.1], [488.0, 191.0, 61.7, 81.5], [607.3, 235.8, 95.5, 133.3], [748.8, 210.8, 47.7, 72.8], [846.1, 252.7, 55.3, 90.3], [493.8, 340.1, 56.5, 74.5], [753.5, 341.2, 45.4, 68.7]],
+    shelf: [[153, 334], [166, 460], [166, 574], [166, 690], [131, 722]],
+    spots: [
+      { kind: 'shelf', label: 'המדף', rect: [87.3, 314.4, 142.7, 384.3], sign: [160, 303] },
+      { kind: 'drawer', label: 'המגירה', rect: [1094.7, 503.7, 244.6, 110.6], sign: [1217, 495] },
+      { kind: 'exit', label: 'חזרה לכפר', rect: [1088.9, 244.6, 122.3, 326.1], sign: [1156, 256] }
+    ],
+    fixed: []
+  },
+  pavilion: {
+    name: 'סוכת הגן', home: true, dir: 'assets/pavilion/', w: 1500, h: 844, depth: { y0: 241, k: 0.33 }, spawn: [524, 809],
+    walk: [[[317, 635], [512, 589], [984, 586], [1159, 618], [1159, 664], [1316, 757], [1386, 830], [111, 830], [122, 783], [314, 664]]],
+    blocks: [{ x: 754, y: 690, rx: 259, ry: 100 }], front: [],
+    seats: [
+      { id: 's0', x: 624, y: 613, z: 641, size: 0.95, cushion: null },
+      { id: 's1', x: 890, y: 611, z: 642, size: 0.95, cushion: null },
+      { id: 's2', x: 539, y: 655, z: 695, size: 1, cushion: null },
+      { id: 's3', x: 970, y: 661, z: 694, size: 1, cushion: null },
+      { id: 's4', x: 648, y: 706, z: 774, size: 1, cushion: null },
+      { id: 's5', x: 876, y: 719, z: 779, size: 1, cushion: null },
+      { id: 's6', x: 396, y: 740, z: 740, size: 1, cushion: 0 },
+      { id: 's7', x: 1141, y: 769, z: 769, size: 1, cushion: 1 }
+    ],
+    zones: [{ id: 'circle', quiet: true, x: 750, y: 600, rx: 2000, ry: 2000 }], // בבית כולם נשמעים שווה
+    slots: [[574.1, 343.6, 53.0, 75.7], [660.3, 338.3, 30.3, 36.7], [720.9, 355.2, 57.6, 69.3], [807.1, 334.2, 49.5, 39.6], [886.8, 340.1, 40.2, 62.9], [657.4, 409.9, 34.9, 51.2], [808.8, 406.4, 43.1, 59.4], [604.4, 446.6, 25.6, 32.0], [888.6, 430.9, 23.9, 36.1]],
+    shelf: [[148, 543], [256, 516], [148, 615], [256, 578], [157, 693], [256, 642]],
+    spots: [
+      { kind: 'shelf', label: 'המדף', rect: [84.4, 454.2, 221.3, 291.1], sign: [192, 451] },
+      { kind: 'drawer', label: 'המגירה', rect: [1158.8, 541.5, 192.2, 87.3], sign: [1246, 533] },
+      { kind: 'exit', label: 'חזרה לכפר', rect: [305.7, 506.6, 200.9, 99.0], sign: [402, 524] }
+    ],
+    fixed: []
   }
 };
+// רשת השבילים. מקום נפתח כשיש לו room, כלומר צילום ורשומה למעלה. to: לאן ממשיכים ממנו.
+export const places = {
+  village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
+  homes: { name: 'שביל הבתים', sign: 'אל שביל הבתים' },
+  stream: { name: 'הנחל', sign: 'אל הנחל', room: null, to: ['glade', 'caves', 'village'] },
+  caves: { name: 'המערות', sign: 'אל המערות', room: null, to: ['wonder', 'stream', 'village'] },
+  glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: null, to: ['workshop', 'stream', 'village'] },
+  wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
+  workshop: { name: 'סדנת הבנייה', sign: 'אל סדנת הבנייה', room: null, to: ['wonder', 'glade', 'village'] }
+};
+// מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
+export const outsides = {
+  hut: { name: 'בקתה מסורתית', inside: 'hut' }, pavilion: { name: 'סוכה עגולה', inside: 'pavilion' },
+  stilts: { name: 'בית על עמודים', inside: 'hut' }, lodge: { name: 'בית דו־קומתי', inside: 'pavilion' }
+};
+export const homes = Object.keys(rooms).filter(k => rooms[k].home);
 // השאלות שמסתתרות בתרמילי הסקרנות
 export const questions = [
   ['מה סיקרן אתכם בגיל שמונה, ומה קרה לסקרנות הזאת?', 'על איזה דבר יום־יומי אתם יודעים פחות ממה שנדמה?', 'מה הייתם לומדים אם אף אחד לא היה רואה אתכם מתחילים?'],

@@ -16,7 +16,7 @@ with sync_playwright() as p:
         if os.environ.get('INIT'): g.add_init_script(path=os.environ['INIT'])
         g.goto(URL + H); g.wait_for_timeout(600)
         if SHOTS and nm == 'דנה': g.screenshot(path=SHOTS + '/gate.png')
-        g.fill('#name', nm); g.click('#go'); g.wait_for_selector('#game:not([hidden])'); pages.append(g)
+        g.fill('#name', nm); g.click('#go'); g.wait_for_selector('#game:not([hidden])'); g.wait_for_selector('#veil', state='hidden'); pages.append(g)
     A, B = pages; B.wait_for_timeout(1500)
     pid = B.evaluate('__curio.net.uid'); aid = A.evaluate('__curio.net.uid')
     peers = lambda g: g.evaluate('[...__curio.world.beings.keys()].filter(k=>!k.startsWith("bot"))')

@@ -1,0 +1,22 @@
+// השיגור: עוברים דרך השיחים. עלים נסגרים, המקום מתחלף, והעלים נפתחים אל הבית.
+import { outsides } from '../data/rooms.js';
+const wait = ms => new Promise(r => setTimeout(r, ms)), still = matchMedia('(prefers-reduced-motion:reduce)');
+const kinds = ['banana', 'palm', 'heart', 'fern'];
+export function createTravel(veil, sound) {
+  const near = veil.querySelector('.leaves'), stage = veil.querySelector('.arrive'), pic = stage.querySelector('img'), name = stage.querySelector('b'); let built = false;
+  function build() {
+    if (built) return; built = true; let seed = 5; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const put = (side, y, turn, size, front, kind) => { const i = new Image(); i.alt = ''; i.src = `assets/leaves/${kind}.webp`; i.className = side + (front ? ' front-leaf' : ''); i.style.cssText = `--y:${y.toFixed(1)}%;--r:${turn.toFixed(0)}deg;--s:${size.toFixed(1)}vmax;--d:${(r() * .22).toFixed(2)}s;--x:${(r() * 9 - 10).toFixed(1)}%;filter:brightness(${(front ? .42 : .55 + r() * .5).toFixed(2)})${front ? ' blur(5px)' : ''}`; near.append(i); };
+    for (const side of ['l', 'r']) { for (let k = 0; k < 11; k++) put(side, k * 10.5 - 2 + r() * 5, 62 + r() * 56, 52 + r() * 18, false, kinds[Math.floor(r() * 4)]); for (let k = 0; k < 4; k++) put(side, 8 + k * 29 + r() * 8, 58 + r() * 62, 62 + r() * 16, true, kinds[k % 2]); }
+  }
+  function rustle() { const c = sound(); if (!c) return; try { const n = c.sampleRate * 1.1, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let g = 0; for (let i = 0; i < n; i++) { if (Math.random() < .0011) g = .4 + Math.random() * .6; g *= .9994; d[i] = (Math.random() * 2 - 1) * g * Math.sin(Math.PI * i / n); } const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 3600; f.Q.value = .5; v.gain.value = .11; s.connect(f); f.connect(v); v.connect(c.destination); s.start(); } catch {} }
+  return {
+    async shut() { build(); veil.hidden = false; void veil.offsetWidth; veil.classList.add('shut'); rustle(); await wait(still.matches ? 260 : 950); },
+    async open(meta) {
+      const out = meta && outsides[meta.out || meta.scene]; stage.classList.remove('gone', 'zoom'); stage.hidden = !out;
+      if (out) { name.textContent = meta.name; pic.src = `assets/outside/${meta.out || meta.scene}.webp`; try { await Promise.race([pic.decode(), wait(2500)]); } catch {} }
+      veil.classList.remove('shut'); rustle(); await wait(still.matches ? 260 : 900);
+      if (out) { stage.classList.add('zoom'); await wait(still.matches ? 700 : 1500); stage.classList.add('gone'); await wait(450); } veil.hidden = true; stage.hidden = true;
+    }
+  };
+}

@@ -98,9 +98,60 @@ def cushion(k,path):
     for i in range(33): t=i/32*math.pi; c=-math.cos(t); pr.append((max(.0005,1.0*math.sin(t)**.42),.2+.2*(1 if c>0 else -1)*abs(c)**.8-(.07*math.exp(-(math.sin(t)*3.2)**2) if c>0 else 0)))
     lathe(pr,m,1,.012,k); bpy.ops.mesh.primitive_torus_add(major_radius=1.0,minor_radius=.028,location=(0,0,.2),major_segments=96); put(C.object,mat('pip',b,.8,0,0,.3,20,.1)); ball((0,0,.35),(.07,.07,.035),mat('btn',b,.7,0,0,.1))
     C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
+def signpost(path):
+    cam=reset(520,480,56); aim(cam,(-.4,-9.4,2.4),(0,0,1.32)); w=mat('wood',(.36,.17,.065),.55,.05,.1,.5,3,.4); b=mat('bark',(.17,.10,.06),.85,0,0,.9,8,.4)
+    bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=2.65,location=(0,.1,1.325),vertices=24); put(C.object,b)
+    for i,(z,d,r) in enumerate([(2.3,-1,.025),(1.76,1,-.02),(1.22,-1,.015)]):
+        L=1.12; H=.225; v=[(-L,0,-H),(L*.84,0,-H),(L*1.08,0,0),(L*.84,0,H),(-L,0,H)]; v=[(x*d,y,q) for x,y,q in v]; v+=[(x,.09,q) for x,_,q in v]; f=[(0,1,2,3,4),(9,8,7,6,5)]+[(i,(i+1)%5,(i+1)%5+5,i+5) for i in range(5)]
+        me=D.meshes.new('s'); me.from_pydata(v,[],f); o=D.objects.new('s',me); C.scene.collection.objects.link(o); o.location=(.03*d,-.09,z); o.rotation_euler=(0,r,0); o.data.materials.append(w); m=o.modifiers.new('b','BEVEL'); m.width=.02; m.segments=3
+        for x in (-.05,.05): ball((x*1.3,-.105,z+.0),(.022,.014,.022),mat('nail',(.10,.09,.08),.4,0,0,0),seg=16)
+    C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
+def book(path):
+    cam=reset(200,240,48); aim(cam,(-2.2,-8.2,2.8),(0,0,.62)); cam.data.lens=120
+    for i,(x,h,t,c,a) in enumerate([(-.30,1.1,.17,(.55,.12,.06),0),(-.08,1.25,.2,(.07,.22,.24),0),(.17,1.0,.15,(.70,.45,.10),.0),(.44,1.05,.17,(.20,.28,.10),.2)]):
+        bpy.ops.mesh.primitive_cube_add(location=(x,0,h/2),rotation=(0,a,0)); o=C.object; o.scale=(t/2,.36,h/2); put(o,mat('c',c,.6,.05,.1,.25,14,.25)); [setattr(p,'use_smooth',False) for p in o.data.polygons]; m=o.modifiers.new('b','BEVEL'); m.width=.025; m.segments=3
+        for z in (.2,.82): bpy.ops.mesh.primitive_cube_add(location=(x+math.sin(a)*(z-.5)*h,-.362,h/2+(z-.5)*h),rotation=(0,a,0)); q=C.object; q.scale=(t/2*.92,.006,.018); put(q,mat('g',(.85,.65,.25),.35,0,.3,0))
+    C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
+def disc(path):
+    cam=reset(200,240,48); aim(cam,(-2.2,-8.2,2.8),(0,0,.62)); cam.data.lens=120
+    bpy.ops.mesh.primitive_cylinder_add(radius=.55,depth=.03,location=(.24,.04,.62),rotation=(math.pi/2-.12,0,0),vertices=96); put(C.object,mat('v',(.012,.012,.014),.25,0,.6,.1,30,.1))
+    bpy.ops.mesh.primitive_cylinder_add(radius=.19,depth=.036,location=(.24,.035,.62),rotation=(math.pi/2-.12,0,0),vertices=64); put(C.object,mat('l',(.75,.25,.06),.6,0,0,.1))
+    bpy.ops.mesh.primitive_cube_add(location=(-.1,-.03,.6),rotation=(-.12,0,0)); o=C.object; o.scale=(.6,.025,.6); put(o,mat('s',(.72,.60,.40),.85,.05,0,.3,9,.2)); o.modifiers.new('b','BEVEL').width=.012
+    bpy.ops.mesh.primitive_cylinder_add(radius=.3,depth=.01,location=(-.1,-.062,.6),rotation=(math.pi/2-.12,0,0),vertices=64); put(C.object,mat('k',(.10,.30,.28),.7,0,0,.2))
+    C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
+from mathutils import Matrix
+def blade(m_,at,ang,L,W,bend,cup=.18,lean=0):
+    o=leaf((0,0,0),L,W,0,lean,bend,m_,cup); o.matrix_world=Matrix.Translation(at)@Matrix.Rotation(ang,4,'Y')@Matrix.Rotation(math.pi/2,4,'Z'); return o
+def veined(name,col,freq,slope):
+    m=mat(name,col,.36,.12,.35,0,2.2,.35); n=m.node_tree.nodes; l=m.node_tree.links; p=next(x for x in n if x.type=='BSDF_PRINCIPLED'); p.inputs['Transmission Weight'].default_value=0
+    co=n.new('ShaderNodeTexCoord'); s=n.new('ShaderNodeSeparateXYZ'); l.new(co.outputs['Object'],s.inputs[0]); a=n.new('ShaderNodeMath'); a.operation='ABSOLUTE'; l.new(s.outputs[1],a.inputs[0]); k=n.new('ShaderNodeMath'); k.operation='MULTIPLY_ADD'; l.new(a.outputs[0],k.inputs[0]); k.inputs[1].default_value=-slope; l.new(s.outputs[2],k.inputs[2])
+    f=n.new('ShaderNodeMath'); f.operation='MULTIPLY'; l.new(k.outputs[0],f.inputs[0]); f.inputs[1].default_value=freq; w=n.new('ShaderNodeMath'); w.operation='SINE'; l.new(f.outputs[0],w.inputs[0]); b=n.new('ShaderNodeBump'); b.inputs['Strength'].default_value=.45; b.inputs['Distance'].default_value=.03; l.new(w.outputs[0],b.inputs['Height']); l.new(b.outputs[0],p.inputs['Normal']); return m
+def big(kind,path):
+    cam=reset(620,900,40); aim(cam,(0,-11.5,1.5),(0,0,1.5)); rr=random.Random(7); rib=mat('rib',(.38,.50,.14),.5,.1,.2,.05)
+    def stem(h,r=.028,b=0): 
+        cu=D.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; sp=cu.splines.new('POLY'); sp.points.add(20)
+        for i in range(21): t=i/20; sp.points[i].co=(0,-.03-b*t*t,h*t,1); sp.points[i].radius=1.2-t
+        o=D.objects.new('c',cu); C.scene.collection.objects.link(o); cu.materials.append(rib)
+    if kind=='banana': blade(veined('b',(.10,.30,.035),46,.55),(0,0,0),0,3.0,.52,.35,.10); stem(2.9,.034,.12)
+    if kind=='heart':
+        g=veined('h',(.035,.20,.05),13,.9); stem(.9,.05); o=blade(g,(0,0,.5),0,2.3,.98,.5,.16)
+    if kind=='palm':
+        stem(2.7,.035); g=veined('p',(.13,.33,.05),0.1,0)
+        for i in range(24):
+            t=.10+i/24*.88
+            for sx in(-1,1): blade(g,(0,-.01*i/24,2.7*t),sx*(1.15-.75*t+rr.uniform(-.06,.06)),1.25*math.sin(math.pi*(.18+.72*t))+.1,.062,rr.uniform(.2,.7),.5)
+    if kind=='fern':
+        stem(2.75,.022); g=mat('f',(.17,.38,.05),.45,.2,.15,.05,4,.35)
+        for i in range(38):
+            t=.06+i/38*.93; L=.78*(1-t)**.75*min(1,t*6+.4)+.05
+            for sx in(-1,1): blade(g,(0,0,2.75*t),sx*(1.32-.35*t),L,.050+.02*(1-t),.35,.4)
+    C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     os.makedirs('out',exist_ok=True); a=sys.argv[1]
-    if a=='test':
+    if a=='leaves': [big(k,f'out/{k}.png') for k in ('banana','heart','palm','fern')]
+    elif a=='sign': signpost('out/signpost.png')
+    elif a=='home': signpost('out/signpost.png'); book('out/book.png'); disc('out/disc.png')
+    elif a=='test':
         for i in range(6): creature(i,i,f'out/t{i}.png',(300,380),24)
         [cushion(k,f'out/c{k}.png') for k in range(4)]; pod(0,'out/pod.png'); pod(1,'out/pod-open.png'); note('out/note.png')
     elif a=='all':
