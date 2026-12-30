@@ -7,7 +7,9 @@ def check(t, ok):
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={'width': 390, 'height': 844}); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.on('response', lambda r: r.status >= 400 and er.append(r.url))
     g.goto(U + '?demo=1'); g.fill('#name', 'דנה'); g.click('#go'); g.wait_for_function('window.__curio?.self'); g.wait_for_timeout(3500)
+    only = sys.argv[3].split(',') if len(sys.argv) > 3 else None
     for r, z in g.evaluate("import('./data/rooms.js').then(m=>Object.values(m.places).filter(p=>p.room&&p.room!=='clearing').map(p=>[p.room,m.rooms[p.room].zones.map(z=>[z.id,z.x,z.y])]))"):
+        if only and r not in only: continue
         g.evaluate(f'__curio.app.teleport("{r}")'); g.wait_for_function(f'__curio.world.roomId==="{r}"'); g.wait_for_timeout(3500)
         if S: g.screenshot(path=f'{S}/{r}-phone.png')
         for i, x, y in z:
