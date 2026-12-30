@@ -123,5 +123,5 @@ export function createWorld(view, hooks) {
     fx?.(t); follow(still.matches || dragged && drag ? 1 : Math.min(1, dt * 5)); requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { load, fit, setItems, being, syncBeings, syncObjects, goTo, sit, near, get me() { return me; }, get seat() { return seat?.id || null; }, get room() { return room; }, get roomId() { return roomId; }, get zone() { return zone; }, beings };
+  return { load, fit, shown: () => bg.decode().catch(() => {}), setItems, being, syncBeings, syncObjects, goTo, sit, near, get me() { return me; }, get seat() { return seat?.id || null; }, get room() { return room; }, get roomId() { return roomId; }, get zone() { return zone; }, beings };
 }

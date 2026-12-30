@@ -46,22 +46,24 @@ $('enter').onsubmit = async e => {
     net ||= await connect(); if (!house) { house = rand(20); try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {} }
     net.on({ peers: p => { others = p; refresh(); }, objects: l => world.syncObjects(l), signal: (f, sid, to, m) => to === self?.sid && voice.signal(f, sid, m), kicked: () => out('בעל הבית סגר עבורכם את הדלת.'), closed: v => { if (!info) return; info.closed = v; if (v && live && info.owner !== net.uid) out(CLOSED); }, link: ok => { $('off').hidden = ok || !live; }, error: x => { console.warn(x); toast('הפעולה לא נשמרה. נסו שוב.'); }, homes: l => homes.setList(l), items: (box, l) => homes.setItems(box, l), meta: m => { if (!live || !m || !info) return; info.meta = m; title(); if (rooms[m.scene] && m.scene !== world.roomId) teleport(m.scene); } });
     homes.reset(); info = await net.open(house);
-    await travel.shut(); $('gate').hidden = true; $('game').hidden = false; await land(scene()); live = true; await travel.open(info.meta); toast('נגיעה בקרקע כדי ללכת, נגיעה בכרית כדי לשבת.');
+    await Promise.all([travel.shut(), soon(rooms[scene()])]); $('gate').hidden = true; $('game').hidden = false; await land(scene()); live = true; await travel.open(info.meta); toast('נגיעה בקרקע כדי ללכת, נגיעה בכרית כדי לשבת.');
   } catch (x) { const shut = x.code === 'closed'; if (!shut) console.error(x); $('veil').hidden = true; $('veil').classList.remove('shut'); $('gate').hidden = false; $('game').hidden = true; net?.close?.().catch(() => {}); net = null; $('err').textContent = shut ? CLOSED : 'לא הצלחנו לנחות. בדקו את החיבור ונסו שוב.'; if (shut) { house = null; try { const u = new URL(location.href); u.searchParams.delete('h'); u.searchParams.delete('i'); history.replaceState(null, '', u); } catch {} } }
   $('go').disabled = false; $('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש';
 };
 const scene = () => rooms[info?.meta?.scene]?.home ? info.meta.scene : START;
 const title = () => { $('room').textContent = info?.meta?.name || rooms[world.roomId].name; };
+const soon = r => r && Promise.race([travel.warm(r.dir + 'scene.webp'), new Promise(k => setTimeout(k, 6000))]);
 async function land(id) {
   const r = rooms[id], x = r.spawn[0] + Math.round(Math.random() * 180 - 90), y = r.spawn[1] + Math.round(Math.random() * 30 - 10);
   self = { name: me.name, look: me.look, skin: me.skin, x, y, sid: rand(8), mic: voice.on, talk: false, zone: '' };
-  world.load(id); ambience.play(r.sound); $('sound').hidden = !r.sound; world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home) mem.set('village', house); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await net.enter(id, self); refresh();
+  world.load(id); ambience.play(r.sound); $('sound').hidden = !r.sound; world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home) mem.set('village', house); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await Promise.all([net.enter(id, self), soon(r), world.shown()]); refresh();
 }
 function refresh() { if (!self) return; const a = all(); world.syncBeings(a); voice.sync({ ...self, id: net.uid, get x() { return self.x; }, get y() { return self.y; }, get zone() { return self.zone; } }, a); $('count').textContent = Object.keys(a).length + 1; people(); }
 setInterval(() => { if (self && !$('game').hidden) refresh(); }, 5000);
 async function teleport(to) {
-  if (moving) return; moving = true; await travel.shut();
-  try { voice.closeAll(); await net.leave(); await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
+  if (moving) return; moving = true; voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
+  await Promise.all([travel.shut(), soon(rooms[to]), off]);
+  try { await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
   await travel.open(info.meta); moving = false;
 }
 async function go(h) { // מעבר לבית אחר או חזרה לכפר
@@ -97,7 +99,7 @@ function sheet({ title, text, links, media, body, actions = [], owned, onClose: 
   onClose = oc || null; if (!sheetEl.open) sheetEl.showModal();
 }
 const say = t => patch({ say: { text: String(t).slice(0, 160), t: Date.now() } });
-const app = { sheet, say, teleport, toast, homes: () => homes.open() };
+const app = { warm: id => { if (rooms[id] && !navigator.connection?.saveData) travel.warm(rooms[id].dir + 'scene.webp'); }, sheet, say, teleport, toast, homes: () => homes.open() };
 
 /* ---------- סרגל הפעולות ---------- */
 function micUI() { const b = $('mic'); b.innerHTML = voice.on ? icons.mic : icons.micOff; b.append(Object.assign(document.createElement('span'), { textContent: voice.on ? 'פתוח' : 'מושתק' })); b.setAttribute('aria-pressed', voice.on); b.setAttribute('aria-label', voice.on ? 'להשתיק את המיקרופון' : 'לפתוח את המיקרופון'); }
