@@ -7,6 +7,9 @@ const $ = id => document.getElementById(id), rand = k => { const a = crypto.getR
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
 
+/* ---------- גרסה חדשה? טוענים אותה לפני הכניסה ---------- */
+(async () => { try { const { v } = await (await fetch('version.json', { cache: 'no-store' })).json(); if (v === VERSION || sessionStorage.getItem('curio-fresh') === v) return; sessionStorage.setItem('curio-fresh', v); await fetch(location.href, { cache: 'reload' }); if (!$('gate').hidden && !$('go').disabled) location.reload(); } catch {} })();
+
 /* ---------- כניסה ---------- */
 const me = Object.assign({ name: '', look: Math.floor(Math.random() * LOOKS), skin: Math.floor(Math.random() * 6) }, mem.get('me'));
 const invited = new URLSearchParams(location.search).get('h'); let house = /^[a-z0-9]{16,40}$/.test(invited || '') ? invited : null;
