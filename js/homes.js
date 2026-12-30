@@ -37,21 +37,24 @@ export function createHomes(c) {
   }
 
   /* ---------- תוכן ---------- */
-  function add(place, slot) {
+  function add(place, slot, old) {
     if (!place) return c.sheet({ title: 'מה עושים בבית?', actions: [{ label: 'לתלות על הקיר', keep: true, run: () => add('wall') }, { label: 'להניח במדף', keep: true, run: () => add('shelf') }, { label: 'לשמור במגירה הפרטית', keep: true, run: () => add('drawer') }, { label: 'לעבור לבית אחר', keep: true, run: () => pick(true) }, ...(c.net().account().google ? [] : [google()])] });
-    if (place === 'wall') { slot ??= freeSlot(); if (slot < 0) return c.toast('כל המסגרות מלאות. הזיזו משהו למדף או למגירה.'); }
-    c.sheet({ title: { wall: 'לתלות על הקיר', shelf: 'להניח במדף', drawer: 'למגירה הפרטית' }[place], body: c.form([{ id: 'title', label: 'שם', max: 80 }, { id: 'file', label: 'תמונה מהטלפון', file: true }, { id: 'url', label: 'קישור', max: 500, url: true }, { id: 'text', label: 'כמה מילים', max: 2000, long: true }], place === 'drawer' ? 'לשמור רק לי' : 'להציג בבית', async v => {
-      if (!v.title && !v.file && !v.url && !v.text) return 'הוסיפו תמונה, קישור או כמה מילים'; const url = v.url ? safe(v.url) : ''; if (url === null) return 'הקישור צריך להתחיל ב־https';
-      const it = { id: 'i' + c.rand(12), place, title: v.title, text: v.text, url, t: Date.now(), media: !!v.file }; if (place === 'wall') it.slot = slot; let big = null; if (v.file) { it.thumb = await shrink(v.file, 460, 60000); big = await shrink(v.file, 1400, 450000); }
+    if (place === 'wall' && !old) { slot ??= freeSlot(); if (slot < 0) return c.toast('כל המסגרות מלאות. הזיזו משהו למדף או למגירה.'); }
+    c.sheet({ title: old ? 'לערוך' : { wall: 'לתלות על הקיר', shelf: 'להניח במדף', drawer: 'למגירה הפרטית' }[place], body: c.form([{ id: 'title', label: 'שם', max: 80, value: old?.title }, { id: 'url', label: 'קישור', max: 500, url: true, value: old?.url }, { id: 'file', label: 'תמונה או צילום מסך', file: true, current: old?.thumb }, { id: 'text', label: 'כמה מילים', max: 2000, long: true, value: old?.text }], old ? 'לשמור' : place === 'drawer' ? 'לשמור רק לי' : 'להציג בבית', async v => {
+      if (!v.title && !v.file && !v.url && !v.text && !old?.thumb) return 'הוסיפו תמונה, קישור או כמה מילים'; const url = v.url ? safe(v.url) : ''; if (url === null) return 'הקישור צריך להתחיל ב־https';
+      const it = { id: 'i' + c.rand(12), place, title: v.title, text: v.text, url, t: Date.now(), media: !!v.file || !!old?.media }; if (old) Object.assign(it, { id: old.id, t: old.t, ...(old.thumb ? { thumb: old.thumb } : {}) }); if (place === 'wall') it.slot = old ? old.slot : slot; let big = null; if (v.file) { it.thumb = await shrink(v.file, 460, 60000); big = await shrink(v.file, 1400, 450000); }
       await c.net().saveItem(box(place), it, big); return '';
     }) });
   }
+  const open_ = u => { const s = safe(u); if (s) window.open(s, '_blank', 'noopener,noreferrer'); };
   const freeSlot = () => (rooms[c.info().meta.scene].slots || []).findIndex((_, i) => !items.shared.some(o => o.place === 'wall' && o.slot === i));
   async function show(it) {
     const b = box(it.place); let big = null; if (it.media) try { big = await c.net().media(b, it.id); } catch (e) { console.warn(e); }
-    const acts = b === 'shared' ? [{ label: 'לשתף', main: true, keep: true, run: () => c.share({ title: 'לשתף את "' + (it.title || 'הפריט') + '"', card: it.title || c.info().meta.name, text: (it.title ? it.title + ', ' : '') + 'מתוך ' + c.info().meta.name + ' ב־Curiocity:', item: it.id, src: big || it.thumb || `assets/outside/${c.info().meta.out || c.info().meta.scene}.webp`, note: 'הקישור נפתח ישר על הפריט, ומכניס גם לשאר הבית.' }) }] : [];
+    const acts = b === 'shared' ? [{ label: 'לשתף', main: !it.url, keep: true, run: () => c.share({ title: 'לשתף את "' + (it.title || 'הפריט') + '"', card: it.title || c.info().meta.name, text: (it.title ? it.title + ', ' : '') + 'מתוך ' + c.info().meta.name + ' ב־Curiocity:', item: it.id, src: big || it.thumb || `assets/outside/${c.info().meta.out || c.info().meta.scene}.webp`, note: 'הקישור נפתח ישר על הפריט, ומכניס גם לשאר הבית.' }) }] : [];
     if (own() && b === 'shared' && c.village()) acts.push({ label: 'להציג בכפר', run: () => toVillage(it).then(() => c.toast('הפריט מחכה בכפר, ליד השער.')).catch(fail) });
     if (!own() && (it.url || it.text)) acts.push({ label: 'להניח עותק אצלי בבית', run: () => keep(it).catch(fail) });
+    if (it.url && !(yt(it.url) && !it.thumb)) acts.unshift({ label: 'לפתוח את הקישור', main: true, keep: true, run: () => open_(it.url) });
+    if (own()) acts.push({ label: 'לערוך או להחליף תמונה', keep: true, run: () => add(it.place, it.slot, it) });
     if (own()) acts.push(...Object.keys(WHERE).filter(p => p !== it.place).map(p => ({ label: 'להעביר: ' + WHERE[p], run: () => shift(it, p, big).catch(fail) })));
     if (own()) acts.push({ label: 'למחוק', keep: true, run: () => c.sheet({ title: 'למחוק את "' + (it.title || 'הפריט') + '"?', text: 'אי אפשר לשחזר אחרי המחיקה.', actions: [{ label: 'למחוק', main: true, run: () => c.net().removeItem(b, it.id).catch(fail) }, { label: 'להשאיר', run() {} }] }) });
     c.sheet({ title: it.title || 'בלי שם', media: player(it, big), text: [it.text, it.url && !(yt(it.url) && !it.thumb) ? it.url : ''].filter(Boolean).join('\n\n'), links: true, actions: acts });
