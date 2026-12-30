@@ -36,7 +36,7 @@ function patch(p) { if (!self) return; Object.assign(self, p); net.update(p); wo
 const all = () => ({ ...bots, ...others });
 function moved(x, y) { self.x = Math.round(x); self.y = Math.round(y); voice.route(all()); pend = { x: self.x, y: self.y }; flush(); }
 function flush() { const t = Date.now(); if (!pend || !self) return; if (t - moveT < 125) { clearTimeout(flush.t); flush.t = setTimeout(flush, 130); return; } moveT = t; net.update(pend); pend = null; }
-function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z || !!rooms[world.roomId].home; if (z) $('zone').textContent = z === 'stage' ? 'אתם על הבמה. כל המקום שומע אתכם' : z === 'circle' ? 'מעגל השיח. כולם כאן נשמעים שווה' : 'מקום ללחישה. רק מי שכאן שומע אתכם'; }
+function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z || !!rooms[world.roomId].home; const spot = z && rooms[world.roomId].zones.find(q => q.id === z); if (spot?.table) $('zone').textContent = spot.name + (z === 'circle' ? '. כולם כאן נשמעים שווה' : '. רק מי שסביבו שומע אתכם'); else if (z) $('zone').textContent = z === 'stage' ? 'אתם על הבמה. כל המקום שומע אתכם' : z === 'circle' ? 'מעגל השיח. כולם כאן נשמעים שווה' : 'מקום ללחישה. רק מי שכאן שומע אתכם'; }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 4200); }
 
 $('enter').onsubmit = async e => {

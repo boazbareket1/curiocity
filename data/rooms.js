@@ -284,6 +284,66 @@ export const rooms = {
       { type: 'pod', id: 'p2', x: 850, y: 780, data: { set: 1 } }
     ]
   },
+  workshop: {
+    name: 'סדנת היצירה', dir: 'assets/workshop/', w: 1500, h: 844, sound: { village: .2 }, depth: { y0: 114, k: .215 }, spawn: [455, 760],
+    walk: [
+      [[290, 835], [215, 700], [105, 642], [62, 590], [62, 556], [110, 527], [175, 502], [265, 474], [292, 457], [342, 447], [440, 440], [462, 428], [622, 432], [642, 396], [870, 396], [882, 432], [1060, 442], [1130, 445], [1212, 456], [1228, 482], [1330, 522], [1410, 547], [1430, 572], [1440, 640], [1350, 690], [1280, 770], [1250, 835]],
+      [[262, 480], [312, 464], [285, 437], [215, 418], [175, 425], [122, 428], [150, 405], [200, 392], [232, 372], [222, 352], [190, 333], [225, 326], [255, 350], [262, 378], [236, 400], [252, 418], [300, 436], [332, 455]]  // השביל השמאלי
+    ],
+    blocks: [{ x: 749, y: 655, rx: 185, ry: 72 }, { x: 315, y: 592, rx: 128, ry: 44 }, { x: 1200, y: 585, rx: 128, ry: 42 }, { x: 540, y: 442, rx: 88, ry: 20 }, { x: 962, y: 442, rx: 88, ry: 20 }, { x: 538, y: 738, rx: 26, ry: 11 }, { x: 646, y: 805, rx: 26, ry: 11 }, { x: 857, y: 801, rx: 26, ry: 11 }, { x: 962, y: 738, rx: 26, ry: 11 }, { x: 157, y: 648, rx: 26, ry: 11 }, { x: 322, y: 653, rx: 26, ry: 11 }, { x: 417, y: 626, rx: 26, ry: 11 }, { x: 1087, y: 623, rx: 26, ry: 11 }, { x: 1197, y: 653, rx: 26, ry: 11 }, { x: 1357, y: 643, rx: 26, ry: 11 }, { x: 454, y: 463, rx: 16, ry: 7 }, { x: 543, y: 465, rx: 16, ry: 7 }, { x: 601, y: 456, rx: 16, ry: 7 }, { x: 903, y: 458, rx: 16, ry: 7 }, { x: 960, y: 466, rx: 16, ry: 7 }, { x: 1050, y: 465, rx: 16, ry: 7 }],
+    front: [{ src: 'wood.webp', x: 170.0, y: 485.6, w: 288.8, z: 590 }, { src: 'clay.webp', x: 1056.9, y: 485.6, w: 287.7, z: 605 }, { src: 'music.webp', x: 453.0, y: 373.3, w: 170.0, z: 450 }, { src: 'ideas.webp', x: 878.1, y: 366.8, w: 176.4, z: 450 }, { src: 'plan.webp', x: 581.7, y: 557.8, w: 337.2, z: 690 }],
+    seats: [
+      { id: 's0', x: 538, y: 674, z: 745, size: 1, cushion: null },
+      { id: 's1', x: 646, y: 741, z: 812, size: 1, cushion: null },
+      { id: 's2', x: 857, y: 749, z: 808, size: 1, cushion: null },
+      { id: 's3', x: 962, y: 684, z: 745, size: 1, cushion: null },
+      { id: 's4', x: 566, y: 630, z: 676, size: 1, cushion: null },
+      { id: 's5', x: 932, y: 630, z: 674, size: 1, cushion: null },
+      { id: 's6', x: 157, y: 590, z: 655, size: 1, cushion: null },
+      { id: 's7', x: 322, y: 594, z: 660, size: 1, cushion: null },
+      { id: 's8', x: 417, y: 573, z: 633, size: 1, cushion: null },
+      { id: 's9', x: 458, y: 534, z: 600, size: 1, cushion: null },
+      { id: 's10', x: 325, y: 553, z: 583, size: 1, cushion: null },
+      { id: 's11', x: 240, y: 560, z: 586, size: 1, cushion: null },
+      { id: 's12', x: 1052, y: 545, z: 580, size: 1, cushion: null },
+      { id: 's13', x: 1087, y: 591, z: 630, size: 1, cushion: null },
+      { id: 's14', x: 1197, y: 618, z: 660, size: 1, cushion: null },
+      { id: 's15', x: 1357, y: 611, z: 650, size: 1, cushion: null },
+      { id: 's16', x: 1195, y: 560, z: 578, size: 1, cushion: null },
+      { id: 's17', x: 1325, y: 562, z: 597, size: 1, cushion: null },
+      { id: 's18', x: 454, y: 436, z: 470, size: 1, cushion: null },
+      { id: 's19', x: 543, y: 438, z: 472, size: 1, cushion: null },
+      { id: 's20', x: 601, y: 428, z: 463, size: 1, cushion: null },
+      { id: 's21', x: 624, y: 412, z: 453, size: 1, cushion: null },
+      { id: 's22', x: 488, y: 418, z: 445, size: 1, cushion: null },
+      { id: 's23', x: 538, y: 416, z: 443, size: 1, cushion: null },
+      { id: 's24', x: 877, y: 413, z: 443, size: 1, cushion: null },
+      { id: 's25', x: 903, y: 429, z: 465, size: 1, cushion: null },
+      { id: 's26', x: 960, y: 437, z: 473, size: 1, cushion: null },
+      { id: 's27', x: 1050, y: 435, z: 472, size: 1, cushion: null },
+      { id: 's28', x: 967, y: 418, z: 444, size: 1, cushion: null },
+      { id: 's29', x: 1019, y: 421, z: 446, size: 1, cushion: null }
+    ],
+    zones: [ // table: אזור שיחה פרטי סביב שולחן
+      { id: 'stage', name: 'במת ההצגה', x: 749, y: 489, rx: 168, ry: 46, sign: [749, 548] },
+      { id: 'c1', table: true, name: 'שולחן העץ', x: 310, y: 590, rx: 210, ry: 88, sign: [250, 680] },
+      { id: 'c2', table: true, name: 'שולחן החימר', x: 1205, y: 598, rx: 215, ry: 88, sign: [1277, 690] },
+      { id: 'c3', table: true, name: 'שולחן הצלילים', x: 540, y: 438, rx: 130, ry: 44, sign: [497, 494] },
+      { id: 'c4', table: true, name: 'שולחן ההמצאות', x: 965, y: 438, rx: 128, ry: 44, sign: [1010, 496] },
+      { id: 'circle', table: true, name: 'שולחן התכנון', x: 749, y: 690, rx: 265, ry: 130, sign: [752, 800] }
+    ],
+    spots: [
+      { kind: 'homes', label: 'מגרש לבית', rect: [0, 435, 265, 95], sign: [140, 480] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [1230, 432, 270, 95], sign: [1385, 478] },
+      { kind: 'homes', label: 'מגרש לבית', rect: [605, 350, 285, 44], sign: [748, 378] }
+    ],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 1120, y: 806, data: { to: ['village', 'glade', 'wonder'], big: .78 } },
+      { type: 'trails', id: 'trails2', x: 1132, y: 468, data: { to: ['waterfall', 'caves', 'stream'], big: 1.15 } },
+      { type: 'pod', id: 'p1', x: 372, y: 752, data: { set: 4 } },
+      { type: 'pod', id: 'p2', x: 700, y: 428, data: { set: 1 } }
+    ]
+  },
   hut: {
     name: 'בקתת במבוק', home: true, dir: 'assets/hut/', w: 1500, h: 844, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
     walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
@@ -342,7 +402,7 @@ export const places = {
   dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
-  workshop: { name: 'סדנת הבנייה', sign: 'אל סדנת הבנייה', room: null, to: ['wonder', 'glade', 'village'] }
+  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] }
 };
 // מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
 export const outsides = {
