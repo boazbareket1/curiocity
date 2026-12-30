@@ -11,7 +11,7 @@ export function createTravel(veil, sound) {
   }
   // קריאת ציפור אחרת בכל מעבר. להחלפה בהקלטה: קובץ אחר ב-assets/sounds ורשימה מעודכנת כאן.
   const calls = ['bird0.mp3', 'bird1.mp3', 'bird2.mp3', 'bird3.mp3'], ready = {}; let turn = Math.floor(Math.random() * calls.length);
-  async function bird() { const c = sound(); if (!c) return; const f = calls[turn = (turn + 1) % calls.length]; try { const b = await (ready[f] ||= fetch('assets/sounds/' + f).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a))), s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = .34; s.connect(v); v.connect(c.destination); s.start(); } catch (e) { delete ready[f]; console.warn('sound', e); } }
+  async function bird() { const c = sound(); if (!c) return; const f = calls[turn = (turn + 1) % calls.length]; try { const b = await (ready[f] ||= fetch('assets/sounds/' + f).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a))), s = c.createBufferSource(), v = c.createGain(); s.buffer = b; v.gain.value = .17; s.connect(v); v.connect(c.destination); s.start(); } catch (e) { delete ready[f]; console.warn('sound', e); } }
   return {
     async shut() { build(); veil.hidden = false; void veil.offsetWidth; veil.classList.add('shut'); bird(); await wait(still.matches ? 260 : 950); },
     async open(meta) {
