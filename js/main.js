@@ -24,9 +24,14 @@ $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }
 let net, info, self = null, others = {}, bots = {}, moving = false, moveT = 0, pend = null, live = false;
 const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), spot: k => homes.spot(k), slot: (i, it) => homes.slot(i, it) });
 const voice = createVoice({ send: (id, sid, m) => net.signal(id, sid, m), onTalk: t => patch({ talk: t }), onState: people });
-const travel = createTravel($('veil'), () => voice.audio()), ambience = createAmbience(() => voice.audio());
+const ambience = createAmbience(() => voice.audio()), travel = createTravel($('veil'), () => voice.audio(), () => ambience.off ? 0 : ambience.vol('village'));
 function soundUI() { $('sound').innerHTML = ambience.off ? icons.soundOff : icons.sound; $('sound').setAttribute('aria-pressed', !ambience.off); }
-$('sound').onclick = () => { toast(ambience.toggle() ? 'צלילי הרקע כבויים. את החברים ממשיכים לשמוע.' : 'צלילי הרקע פועלים.'); soundUI(); }; soundUI();
+$('sound').onclick = () => {
+  const body = document.createElement('div'); body.className = 'mixer';
+  for (const [k, t] of [['village', 'ציפורים'], ['stream', 'מים']]) { const l = document.createElement('label'), i = document.createElement('input'); Object.assign(i, { type: 'range', min: 0, max: 100, step: 1, value: ambience.mix[k], name: k }); l.append(t, i); i.oninput = () => { if (ambience.off) { ambience.toggle(); soundUI(); paint(); } ambience.set(k, +i.value); }; body.append(l); }
+  const p = document.createElement('p'); p.className = 'note-line'; p.textContent = 'רק אתם שומעים את השינוי. קולות החברים לא מושפעים.'; const b = document.createElement('button'); b.type = 'button'; const paint = () => { b.textContent = ambience.off ? 'להפעיל את צלילי הרקע' : 'להשתיק את צלילי הרקע'; }; paint(); b.onclick = () => { ambience.toggle(); soundUI(); paint(); };
+  const d = document.createElement('div'); d.className = 'acts'; d.append(b); body.append(p, d); sheet({ title: 'צלילי הרקע', body });
+}; soundUI();
 function patch(p) { if (!self) return; Object.assign(self, p); net.update(p); world.being(net.uid, self, true); if ('mic' in p || 'zone' in p) voice.route(all()); }
 const all = () => ({ ...bots, ...others });
 function moved(x, y) { self.x = Math.round(x); self.y = Math.round(y); voice.route(all()); pend = { x: self.x, y: self.y }; flush(); }
