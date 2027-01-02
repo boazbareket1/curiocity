@@ -10,6 +10,7 @@ export default async function () {
   const tell = () => cb.peers?.({ ...peers }), here = () => post({ k: 'here', room, state });
   function got({ data: m }) {
     if (m.k === 'here') { if (m.room !== room) { if (peers[m.from]) { delete peers[m.from]; tell(); } return; } const fresh = !peers[m.from]; peers[m.from] = m.state; seen[m.from] = Date.now(); if (fresh) here(); tell(); }
+    if (m.k === 'ask' && room) here();
     if (m.k === 'bye' && peers[m.from]) { delete peers[m.from]; tell(); }
     if (m.k === 'sig' && m.to === uid) cb.signal?.(m.from, m.sid, m.toSid, m.msg);
     if (m.k === 'obj' && m.room === room) { const all = store.get(key()) || {}; if (m.o) all[m.id] = m.o; else delete all[m.id]; mem[key()] = all; cb.objects?.(objs()); }
@@ -22,6 +23,11 @@ export default async function () {
     on(o) { cb = o; },
     async enter(r, s) { room = r; state = s; peers = {}; here(); tell(); cb.objects?.(objs()); },
     update(p) { Object.assign(state, p); here(); },
+    lookout(h, rs, on) {
+      const at = {}, seen = {}, tell = () => { const o = Object.fromEntries(rs.map(r => [r, {}])); for (const id in at) if (o[at[id].room]) o[at[id].room][id] = at[id].state; on.people(o); }; let c2 = null;
+      try { c2 = new BroadcastChannel('curio-' + h); c2.onmessage = ({ data: m }) => { if (m.from === uid) return; if (m.k === 'here') { at[m.from] = { room: m.room, state: m.state }; seen[m.from] = Date.now(); tell(); } if (m.k === 'bye' && at[m.from]) { delete at[m.from]; tell(); } }; c2.postMessage({ k: 'ask', from: uid }); } catch {}
+      const t = setInterval(() => { for (const id in at) if (Date.now() - seen[id] > 6000) { delete at[id]; tell(); } }, 2000); setTimeout(() => { if (c2) { tell(); on.homes?.(H(h).homes || {}); } }); return () => { clearInterval(t); c2?.close(); c2 = null; };
+    },
     async leave() { post({ k: 'bye' }); room = null; peers = {}; },
     async close() { await this.leave(); clearInterval(beat); ch?.close(); ch = null; },
     async addObject(o) { const all = store.get(key()) || {}; all[o.id] = o; store.set(key(), all); post({ k: 'obj', room, id: o.id, o }); cb.objects?.(objs()); },

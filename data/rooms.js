@@ -392,17 +392,18 @@ export const rooms = {
   }
 };
 // רשת השבילים. מקום נפתח כשיש לו room, כלומר צילום ורשומה למעלה. to: לאן ממשיכים ממנו.
+// at: המקום במפה שב-js/map.js, על לוח של 700 על 760. about: משפט לדרך ההרפתקאות. שניהם רשות.
 export const places = {
-  village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
+  village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', at: [350, 395], about: 'כאן מתחילים: כריות סביב האש, וגשר הלחישות מאחור.', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
   homes: { name: 'שביל הבתים', sign: 'אל שביל הבתים' },
-  stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', to: ['waterfall', 'glade', 'caves', 'village'] },
-  waterfall: { name: 'המפל', sign: 'אל המפל', room: 'waterfall', to: ['stream', 'glade', 'village'] },
-  caves: { name: 'המערות', sign: 'אל המערות', room: 'caves', to: ['dripstone', 'wonder', 'stream', 'village'] },
-  tunnel: { name: 'המנהרה המוארת', sign: 'אל המנהרה המוארת', room: 'tunnel', to: ['caves', 'dripstone', 'glade'] },
-  dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
-  glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
-  wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
-  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] }
+  stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', at: [125, 318], about: 'מים רדודים, אבנים לשבת עליהן וגשר קטן.', to: ['waterfall', 'glade', 'caves', 'village'] },
+  waterfall: { name: 'המפל', sign: 'אל המפל', room: 'waterfall', at: [140, 118], about: 'המים נופלים אל הבריכה, ואבני מעבר חוצות אותה.', to: ['stream', 'glade', 'village'] },
+  caves: { name: 'המערות', sign: 'אל המערות', room: 'caves', at: [575, 330], about: 'אור נכנס מהפתח, וכל מילה מקבלת הד.', to: ['dripstone', 'wonder', 'stream', 'village'] },
+  tunnel: { name: 'המנהרה המוארת', sign: 'אל המנהרה המוארת', room: 'tunnel', at: [585, 128], about: 'שביל של אור בתוך הסלע, ומרפסת שקטה למעלה.', to: ['caves', 'dripstone', 'glade'] },
+  dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, at: [365, 130], to: ['caves', 'stream', 'village'] },
+  glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', at: [115, 540], about: 'מעגל של גזעים סביב העץ העתיק.', to: ['workshop', 'stream', 'village'] },
+  wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, at: [590, 510], to: ['caves', 'workshop', 'village'] },
+  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', at: [375, 618], about: 'שולחנות של עץ, חימר, צלילים והמצאות.', to: ['wonder', 'glade', 'village'] }
 };
 // מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
 export const outsides = {

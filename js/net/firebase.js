@@ -34,6 +34,11 @@ export default async function (config) {
         D.onValue(at('objects/' + r), v => cb.objects?.(Object.values(v.val() || {})), report));
     },
     update(p) { if (!mine) return; Object.assign(state, p); if (landed) D.update(mine, p).catch(report); },
+    // מי נמצא בכל אחד מהמקומות של כפר, בזמן שהמפה פתוחה. קוראים מקום מקום, כי כך הכללים מתירים
+    lookout(h, rs, on) {
+      const seen = {}, l = rs.map(r => D.onValue(top(`houses/${h}/presence/${r}`), v => { seen[r] = v.val() || {}; on.people({ ...seen }); }, () => on.denied?.()));
+      l.push(D.onValue(top(`houses/${h}/homes`), v => on.homes?.(v.val() || {}), () => {})); return () => l.splice(0).forEach(f => f());
+    },
     async leave() { offs.splice(0).forEach(f => f()); const m = mine; mine = null; landed = false; if (m) { await D.remove(m).catch(() => {}); D.onDisconnect(m).cancel(); } },
     async close() { await this.leave(); houseOffs.splice(0).forEach(f => f()); },
     addObject: o => D.set(at(`objects/${room}/${o.id}`), o),

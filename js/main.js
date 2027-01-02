@@ -1,8 +1,8 @@
-import { rooms, START } from '../data/rooms.js';
+import { rooms, places, START } from '../data/rooms.js';
 import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
-import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js';
+import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createFinder } from './map.js';
 const $ = id => document.getElementById(id), rand = k => { const a = crypto.getRandomValues(new Uint8Array(k)); return Array.from(a, v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
@@ -61,19 +61,19 @@ async function land(id) {
 function refresh() { if (!self) return; const a = all(); world.syncBeings(a); voice.sync({ ...self, id: net.uid, get x() { return self.x; }, get y() { return self.y; }, get zone() { return self.zone; } }, a); $('count').textContent = Object.keys(a).length + 1; people(); }
 setInterval(() => { if (self && !$('game').hidden) refresh(); }, 5000);
 async function teleport(to) {
-  if (moving) return; moving = true; ambience.play(rooms[to].sound); voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
+  if (moving) return; finder.left(); moving = true; ambience.play(rooms[to].sound); voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
   await Promise.all([travel.shut(), soon(rooms[to]), off]);
   try { await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
   await travel.open(info.meta); moving = false;
 }
 async function go(h, to) { // מעבר לבית אחר, או חזרה אל מקום מסוים בכפר (to)
-  if (moving) return; moving = true; closeSheet(); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
+  if (moving) return; finder.left(); moving = true; closeSheet(); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
   const move = async (k, at) => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); info = await net.open(k); await land(rooms[at] && !info.meta ? at : scene()); live = true; };
   try { await move(h, to); } catch (e) { if (e.code !== 'closed') console.error(e); toast(e.code === 'closed' ? CLOSED : 'לא הצלחנו להגיע לשם. נסו שוב.'); try { await move(from); } catch (x) { console.error(x); } }
   try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {}
   await travel.open(info?.meta); moving = false;
 }
-async function out(msg) { ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
+async function out(msg) { finder.stop(); ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
 
 /* ---------- דמויות הדגמה, רק כשאין שרת ---------- */
 function demoBots(id) {
@@ -160,4 +160,7 @@ async function people() {
   }
   const ul = $('plist'); if (!ul) return; if (!rows.length) { const li = document.createElement('li'); li.textContent = 'רק אתם כאן. שלחו הזמנה לחברים.'; rows.push(li); } ul.replaceChildren(...rows);
 }
-window.__curio = { world, voice, ambience, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, go };
+// המפה: חיפוש חבר לפי שם, והדרך אליו
+const finder = createFinder({ world, sheet, closeSheet, toast, go, warm: app.warm, uid: () => net.uid, net: () => net, house: () => house, village: () => mem.get('village'), near: all, moving: () => moving, hop: to => !Object.values(places).some(p => p.room === world.roomId) ? go(mem.get('village') || rand(20), to) : teleport(to) });
+$('map').onclick = () => finder.show();
+window.__curio = { finder, world, voice, ambience, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, go };
