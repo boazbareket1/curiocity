@@ -47,8 +47,10 @@ export const rooms = {
       { id: 'circle', name: 'מעגל השיח', x: 434, y: 635, rx: 384, ry: 128 }
     ],
     spots: [ // אזורים בצילום שאפשר לגעת בהם
-      { kind: 'homes', label: 'הבתים', rect: [588.1, 215.5, 285.3, 227.1] },
-      { kind: 'homes', label: 'הבתים', rect: [1106.4, 279.5, 174.7, 163.0] }
+      { kind: 'homes', door: true, label: 'שביל הבתים', rect: [352, 178, 118, 200], at: .62 },
+      { kind: 'door', door: true, to: 'club', label: 'מועדון המפגשים', rect: [585, 210, 290, 232], at: .56 },
+      { kind: 'door', door: true, to: 'healing', label: 'מרחב טיפולים', rect: [1000, 274, 108, 84], at: .78 },
+      { kind: 'door', door: true, to: 'team', label: 'חדר ישיבות', rect: [1174, 279.5, 108, 163.0], at: .38 }
     ],
     fixed: [
       { type: 'pod', id: 'p1', x: 1285, y: 812, data: { set: 0 } },
@@ -345,6 +347,82 @@ export const rooms = {
       { type: 'pod', id: 'p2', x: 700, y: 428, data: { set: 1 } }
     ]
   },
+  // מבני הכניסה. הצילומים נגזרו מצילומי הבתים ב-tools/rooms_inside.py
+  club: {
+    name: 'מועדון המפגשים', dir: 'assets/club/', w: 1500, h: 844, sound: { indoors: .3, village: .1 }, depth: { y0: 241, k: 0.33 }, spawn: [524, 809],
+    walk: [[[317, 635], [512, 589], [984, 586], [1159, 618], [1159, 664], [1316, 757], [1386, 830], [111, 830], [122, 783], [314, 664]]],
+    blocks: [{ x: 754, y: 690, rx: 259, ry: 100 }], front: [],
+    seats: [
+      { id: 's0', x: 624, y: 613, z: 641, size: 0.95, cushion: null },
+      { id: 's1', x: 890, y: 611, z: 642, size: 0.95, cushion: null },
+      { id: 's2', x: 539, y: 655, z: 695, size: 1, cushion: null },
+      { id: 's3', x: 970, y: 661, z: 694, size: 1, cushion: null },
+      { id: 's4', x: 648, y: 706, z: 774, size: 1, cushion: null },
+      { id: 's5', x: 876, y: 719, z: 779, size: 1, cushion: null },
+      { id: 's6', x: 396, y: 740, z: 740, size: 1, cushion: 0 },
+      { id: 's7', x: 1141, y: 769, z: 769, size: 1, cushion: 1 },
+      { id: 's8', x: 420, y: 640, z: 640, size: 1, cushion: 2 },
+      { id: 's9', x: 1085, y: 650, z: 650, size: 1, cushion: 3 }
+    ],
+    zones: [{ id: 'circle', quiet: true, x: 750, y: 600, rx: 2000, ry: 2000 }],
+    spots: [{ kind: 'board', board: 'club', label: 'המפגשים הבאים', rect: [790, 318, 160, 166], at: .02 }],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 236, y: 806, data: { to: ['village', 'team', 'healing'], big: .78 } },
+      { type: 'pod', id: 'p1', x: 1020, y: 800, data: { set: 0 } }, { type: 'pod', id: 'p2', x: 1120, y: 640, data: { set: 2 } }
+    ]
+  },
+  team: {
+    name: 'חדר ישיבות', dir: 'assets/team/', w: 1500, h: 844, sound: { indoors: .26 }, depth: { y0: 241, k: 0.33 }, spawn: [976, 809],
+    walk: [[[1183, 635], [988, 589], [516, 586], [341, 618], [341, 664], [184, 757], [114, 830], [1389, 830], [1378, 783], [1186, 664]]],
+    blocks: [{ x: 746, y: 690, rx: 259, ry: 100 }], front: [],
+    seats: [
+      { id: 's0', x: 876, y: 613, z: 641, size: 0.95, cushion: null },
+      { id: 's1', x: 610, y: 611, z: 642, size: 0.95, cushion: null },
+      { id: 's2', x: 961, y: 655, z: 695, size: 1, cushion: null },
+      { id: 's3', x: 530, y: 661, z: 694, size: 1, cushion: null },
+      { id: 's4', x: 852, y: 706, z: 774, size: 1, cushion: null },
+      { id: 's5', x: 624, y: 719, z: 779, size: 1, cushion: null },
+      { id: 's6', x: 1104, y: 740, z: 740, size: 1, cushion: 0 },
+      { id: 's7', x: 359, y: 769, z: 769, size: 1, cushion: 1 },
+      { id: 's8', x: 1080, y: 640, z: 640, size: 1, cushion: 2 },
+      { id: 's9', x: 415, y: 650, z: 650, size: 1, cushion: 3 }
+    ],
+    zones: [{ id: 'circle', quiet: true, x: 750, y: 600, rx: 2000, ry: 2000 }],
+    spots: [
+      { kind: 'board', board: 'agenda', label: 'סדר היום', rect: [548, 310, 188, 198], at: .02 },
+      { kind: 'board', board: 'tasks', label: 'החלטות ומשימות', rect: [764, 310, 188, 198], at: .02 }
+    ],
+    fixed: [{ type: 'trails', id: 'trails', x: 1264, y: 806, data: { to: ['village', 'club', 'healing'], big: .78 } }]
+  },
+  healing: {
+    name: 'מרחב הטיפולים', private: true, dir: 'assets/healing/', w: 1500, h: 844, sound: { indoors: .34, village: .06 }, depth: { y0: 280, k: 0.36 }, spawn: [627, 658],
+    walk: [[[1255, 693], [1209, 655], [539, 603], [429, 620], [405, 646], [405, 716], [242, 830], [1255, 830], [1273, 757]]],
+    blocks: [], front: [],
+    seats: [
+      { id: 's0', x: 772, y: 769, z: 769, size: 1, cushion: 0 },
+      { id: 's1', x: 551, y: 716, z: 717, size: 1, cushion: 3 },
+      { id: 's2', x: 452, y: 798, z: 798, size: 1, cushion: 1 },
+      { id: 's3', x: 999, y: 693, z: 694, size: 1, cushion: 2 }
+    ],
+    zones: [],
+    spots: [{ kind: 'healing', label: 'מטפלים ופגישות', rect: [520, 205, 680, 300], at: .9, left: .24 }],
+    fixed: [{ type: 'trails', id: 'trails', x: 1150, y: 800, data: { to: ['village', 'club', 'team'], big: .66 } }]
+  },
+  // חדר טיפול: sealed פירושו שהחדר הוא בית נפרד, ורק המטפל ומי שאישר נכנסים אליו. אין אליו שביל.
+  // private: המפה לא מגלה מי נמצא בחדר
+  therapy: {
+    name: 'חדר טיפול', sealed: true, private: true, dir: 'assets/therapy/', w: 1500, h: 844, sound: { indoors: .22 }, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
+    walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
+    blocks: [], front: [],
+    seats: [
+      { id: 's0', x: 728, y: 769, z: 769, size: 1, cushion: 2 },
+      { id: 's1', x: 949, y: 716, z: 717, size: 1, cushion: 3 },
+      { id: 's2', x: 501, y: 693, z: 694, size: 1, cushion: 0 }
+    ],
+    zones: [{ id: 'circle', quiet: true, x: 750, y: 600, rx: 2000, ry: 2000 }],
+    spots: [{ kind: 'back', label: 'חזרה לכפר', rect: [1088.9, 244.6, 122.3, 326.1], sign: [1156, 256] }],
+    fixed: []
+  },
   hut: {
     name: 'בקתת במבוק', home: true, dir: 'assets/hut/', w: 1500, h: 844, sound: { indoors: .4 }, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
     walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
@@ -405,7 +483,10 @@ export const places = {
   dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
-  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] }
+  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] },
+  club: { name: 'מועדון המפגשים', sign: 'אל המועדון', room: 'club', about: 'ערב, שרשראות אור ומפגשים עם חברים.', to: ['team', 'healing', 'village'] },
+  team: { name: 'חדר ישיבות', sign: 'אל חדר הישיבות', room: 'team', about: 'כאן צוות הכפר קובע סדר יום ומחליט יחד.', to: ['club', 'healing', 'village'] },
+  healing: { name: 'מרחב הטיפולים', sign: 'אל מרחב הטיפולים', room: 'healing', about: 'כאן מכירים מטפלים וקובעים פגישה.', to: ['club', 'team', 'village'] }
 };
 // מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
 export const outsides = {

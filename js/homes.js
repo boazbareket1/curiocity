@@ -81,7 +81,7 @@ export function createHomes(c) {
     if (!l.length) ul.append(el('li', { textContent: 'הקיר והמדף שלכם עוד ריקים.' })); c.sheet({ title: 'מה להביא מהבית?', body: ul });
   }
   return {
-    open, add: () => add(), bring, paint, reset() { list = {}; items = { shared: [], private: [] }; }, setList(l) { const same = JSON.stringify(l) === JSON.stringify(list); list = l; if (showing && !same) open(); }, setItems(b, l) { items[b] = l; paint(); if (b === 'shared' && want && l.some(o => o.id === want)) { const it = l.find(o => o.id === want); want = null; setTimeout(() => show(it), 4200); } }, get items() { return items; },
+    open, google, add: () => add(), bring, paint, reset() { list = {}; items = { shared: [], private: [] }; }, setList(l) { const same = JSON.stringify(l) === JSON.stringify(list); list = l; if (showing && !same) open(); }, setItems(b, l) { items[b] = l; paint(); if (b === 'shared' && want && l.some(o => o.id === want)) { const it = l.find(o => o.id === want); want = null; setTimeout(() => show(it), 4200); } }, get items() { return items; },
     slot(i, it) { it ? show(it) : own() && add('wall', i); },
     spot(k) { if (k === 'homes') open(); else if (k === 'shelf') lister('shelf'); else if (k === 'drawer') own() ? lister('drawer') : c.toast('המגירה פרטית. רק בעל הבית פותח אותה.'); else if (k === 'exit') leave(); }
   };
