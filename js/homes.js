@@ -1,5 +1,5 @@
 // הבתים האישיים: בחירת בית, קיר, מדף ומגירה. מה שבמגירה נשמר בנתיב שרק בעל הבית יכול לקרוא.
-import { rooms, homes as scenes, outsides } from '../data/rooms.js';
+import { rooms, places, homes as scenes, outsides } from '../data/rooms.js';
 import { poster, player, safe, yt, shrink } from './media.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const WHERE = { wall: 'על הקיר', shelf: 'במדף', drawer: 'במגירה הפרטית' }, box = p => p === 'drawer' ? 'private' : 'shared';
@@ -27,6 +27,8 @@ export function createHomes(c) {
   const google = () => ({ label: 'לשמור את הבית עם חשבון Google', run: () => c.net().google().then(r => { if (r === 'switched') return location.reload(); c.toast('הבית שמור בחשבון Google שלכם.'); }).catch(e => { console.warn(e); if (/popup-closed|cancelled/.test(e.code)) return; c.toast(e.code === 'auth/operation-not-allowed' ? 'כניסה עם Google עוד לא הופעלה באתר.' : 'החיבור ל־Google לא הצליח. נסו שוב.'); }) });
 
   const cards = (l, run) => el('div', { className: 'pick-home' }, ...l.map(([k, im, name]) => el('button', { type: 'button', onclick: () => run(k) }, im, el('b', { textContent: name }))));
+  // היציאה מהבית: כל מקום ברשת השבילים שכבר נפתח. מקום חדש מופיע כאן לבד
+  function leave() { const body = cards(Object.values(places).filter(p => rooms[p.room]).map(p => { const im = el('img', { alt: '', src: rooms[p.room].dir + 'small.webp' }); im.onerror = () => { im.onerror = null; im.src = rooms[p.room].dir + 'scene.webp'; }; return [p.room, im, rooms[p.room].name]; }), to => { c.closeSheet(); c.go(c.village() || c.rand(20), to); }); body.classList.add('places'); c.sheet({ title: 'לאן יוצאים?', body, actions: [{ label: 'לצאת אל מסך הכניסה', run: () => c.out() }] }); }
   const pickInside = run => c.sheet({ title: 'ומה יש בפנים?', body: cards(scenes.map(s => [s, inner(s), rooms[s].name]), run) });
   function pick(change) { c.sheet({ title: change ? 'איך הבית ייראה מבחוץ?' : 'איזה בית מתאים לכם?', body: cards(Object.keys(outsides).map(o => [o, pic({ out: o }), outsides[o].name]), out => pickInside(scene => change ? move(out, scene) : settle(out, scene))) }); }
   async function move(out, scene) { c.closeSheet(); const m = { ...c.info().meta, out, scene }; try { await c.net().setMeta(c.house(), m); const v = c.village(); if (v) await c.net().listHome(v, { h: c.house(), ...m }).catch(() => {}); c.toast('הבית החדש מוכן. התכנים עברו איתכם.'); } catch (e) { fail(e); } }
@@ -81,6 +83,6 @@ export function createHomes(c) {
   return {
     open, add: () => add(), bring, paint, reset() { list = {}; items = { shared: [], private: [] }; }, setList(l) { const same = JSON.stringify(l) === JSON.stringify(list); list = l; if (showing && !same) open(); }, setItems(b, l) { items[b] = l; paint(); if (b === 'shared' && want && l.some(o => o.id === want)) { const it = l.find(o => o.id === want); want = null; setTimeout(() => show(it), 4200); } }, get items() { return items; },
     slot(i, it) { it ? show(it) : own() && add('wall', i); },
-    spot(k) { if (k === 'homes') open(); else if (k === 'shelf') lister('shelf'); else if (k === 'drawer') own() ? lister('drawer') : c.toast('המגירה פרטית. רק בעל הבית פותח אותה.'); else if (k === 'exit') { const v = c.village(); c.go(v || c.rand(20)); } }
+    spot(k) { if (k === 'homes') open(); else if (k === 'shelf') lister('shelf'); else if (k === 'drawer') own() ? lister('drawer') : c.toast('המגירה פרטית. רק בעל הבית פותח אותה.'); else if (k === 'exit') leave(); }
   };
 }

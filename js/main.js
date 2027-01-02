@@ -66,10 +66,10 @@ async function teleport(to) {
   try { await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
   await travel.open(info.meta); moving = false;
 }
-async function go(h) { // מעבר לבית אחר או חזרה לכפר
-  if (moving) return; moving = true; closeSheet(); const from = house; await travel.shut();
-  const move = async k => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); info = await net.open(k); await land(scene()); live = true; };
-  try { await move(h); } catch (e) { if (e.code !== 'closed') console.error(e); toast(e.code === 'closed' ? CLOSED : 'לא הצלחנו להגיע לשם. נסו שוב.'); try { await move(from); } catch (x) { console.error(x); } }
+async function go(h, to) { // מעבר לבית אחר, או חזרה אל מקום מסוים בכפר (to)
+  if (moving) return; moving = true; closeSheet(); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
+  const move = async (k, at) => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); info = await net.open(k); await land(rooms[at] && !info.meta ? at : scene()); live = true; };
+  try { await move(h, to); } catch (e) { if (e.code !== 'closed') console.error(e); toast(e.code === 'closed' ? CLOSED : 'לא הצלחנו להגיע לשם. נסו שוב.'); try { await move(from); } catch (x) { console.error(x); } }
   try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {}
   await travel.open(info?.meta); moving = false;
 }
@@ -143,9 +143,9 @@ $('invite').onclick = () => {
   shareSheet(app, m ? { title: 'להזמין לבית', card: m.name, text: `בואו לבקר ב${/^ה/.test(m.name) ? m.name.slice(1) : m.name} ב־Curiocity:`, url: linkTo(house), src: `assets/outside/${m.out || m.scene}.webp`, revoke: mine(), note: 'מי שמקבל את הקישור רואה את הקיר ואת המדף. המגירה נשארת פרטית.' }
     : { title: 'להזמין לכפר', card: 'יושבים סביב האש', text: 'בואו לשבת איתי סביב האש ב־Curiocity:', url: linkTo(house), src: 'assets/clearing/scene.webp', revoke: mine(), note: 'מי שמקבל את הקישור יכול להיכנס לכפר הזה.' });
 };
-$('leave').onclick = () => out();
+$('leave').onclick = () => rooms[world.roomId]?.home ? homes.spot('exit') : out(); // מהבית יוצאים לכל מקום בכפר
 const place = (type, data) => net.addObject({ id: 'o' + rand(12), type, ...spot(), data, by: net.uid, byName: self.name, t: Date.now() });
-const homes = createHomes({ net: () => net, info: () => info, house: () => house, name: () => me.name, inHome: () => !!rooms[world.roomId]?.home, village: () => mem.get('village'), world, sheet, closeSheet, form, toast, go, rand, place, wanted: new URLSearchParams(location.search).get('i'), share: o => info.closed ? reopen() : online ? shareSheet(app, { ...o, url: linkTo(house, o.item) }) : toast('זו הדגמה. שיתוף יעבוד באתר עצמו.') });
+const homes = createHomes({ out: () => out(), net: () => net, info: () => info, house: () => house, name: () => me.name, inHome: () => !!rooms[world.roomId]?.home, village: () => mem.get('village'), world, sheet, closeSheet, form, toast, go, rand, place, wanted: new URLSearchParams(location.search).get('i'), share: o => info.closed ? reopen() : online ? shareSheet(app, { ...o, url: linkTo(house, o.item) }) : toast('זו הדגמה. שיתוף יעבוד באתר עצמו.') });
 
 /* ---------- מי בחדר ובדיקת קול ---------- */
 let listOpen = false; const words = { connected: 'הקול מחובר', connecting: 'מתחבר…', new: 'מתחבר…', none: 'מתחבר…', disconnected: 'החיבור נקטע, מנסה שוב', failed: 'אין חיבור קול ברשת הזאת', closed: 'מנותק' };
