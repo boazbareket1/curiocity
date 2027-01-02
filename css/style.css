@@ -27,8 +27,8 @@ label{font-weight:700;display:block}
 #enter{position:relative;width:min(400px,100%);padding:16px 22px 14px;background:var(--paper);border-radius:22px;box-shadow:0 20px 50px #0b140b99}
 #lead{margin:0 0 2px;text-align:center;text-wrap:balance}
 .pick{display:flex;align-items:center;justify-content:center;gap:10px}.pick button{width:48px;height:48px;display:grid;place-items:center;color:var(--pink)}
-#mirror{width:128px;height:128px;overflow:hidden;position:relative}#mirror>*{position:absolute;height:218px;left:-22px;top:-50px;animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 80%}
-#skins{display:flex;justify-content:center;gap:4px;margin:2px 0 6px}#skins button{width:44px;height:44px;border-radius:50%;border:8px solid var(--paper)}#skins button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+:is(#mirror,.mirror){width:128px;height:128px;overflow:hidden;position:relative}:is(#mirror,.mirror)>*{position:absolute;height:218px;left:-22px;top:-50px;animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 80%}
+:is(#skins,.skins){display:flex;justify-content:center;gap:4px;margin:2px 0 6px}:is(#skins,.skins) button{width:44px;height:44px;border-radius:50%;border:8px solid var(--paper)}:is(#skins,.skins) button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .fine{font-size:.8rem;line-height:1.45;margin:8px 0 0;text-align:center}
 
 /* זירה */
@@ -66,7 +66,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;marg
 dialog label{margin-bottom:12px}.media{margin-bottom:14px}.media img{display:block;max-width:100%;max-height:52dvh;margin:auto;border-radius:12px}.media iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block}
 #plist{list-style:none;margin:0;padding:0}#plist li{display:flex;align-items:center;gap:12px;padding:8px 0;min-height:62px}#plist li+li{border-top:1px solid #1d2b1c33}.mini{width:44px;height:52px;overflow:hidden;position:relative;flex:none}.mini>*{position:absolute;height:88px;left:-13px;top:-20px}#plist small{display:block;font-size:.85rem}#plist li button{margin-inline-start:auto;min-height:44px;padding:0 14px;color:#a8153f;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:900px){dialog{margin:auto;border-radius:22px}#gate{place-items:center;justify-items:end;padding:24px 7vw}#enter{margin-inline-start:auto}#poster{background-size:cover;background-position:70% 30%}#poster::after{background:none}}
-@media(max-height:700px){#mirror{height:104px}#mirror>*{height:178px;left:-6px;top:-41px}#gate{padding-top:26vh}}
+@media(max-height:700px){:is(#mirror,.mirror){height:104px}:is(#mirror,.mirror)>*{height:178px;left:-6px;top:-41px}#gate{padding-top:26vh}}
 @keyframes breathe{50%{transform:scale(1.018,.982)}}@keyframes flicker{0%{opacity:.75}35%{opacity:1}60%{opacity:.82}100%{opacity:.96}}@keyframes invite{0%,70%,100%{filter:drop-shadow(0 3px 2px #1a0d0466)}85%{filter:drop-shadow(0 0 8px #ffdf96) brightness(1.1)}}@keyframes podglow{50%{filter:drop-shadow(0 0 9px #ffc766)}}@keyframes walk{from{transform:rotate(-4.5deg)}to{transform:translateY(-4%) rotate(4.5deg)}}@keyframes sit{0%{translate:0 -4%;scale:1}45%{translate:0 -20%}80%{translate:0 0;scale:1.06 .93}}@keyframes ripple{from{transform:scale(.4);opacity:1}to{transform:scale(1.35);opacity:0}}@keyframes hop{40%{translate:0 -22%}}@keyframes sway{from{rotate:-13deg}to{rotate:13deg}}@keyframes turn{to{rotate:y 720deg}}@keyframes nod{to{rotate:8deg}}@keyframes rise{from{transform:translateY(50px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -116,8 +116,12 @@ a.main{display:grid;place-items:center;text-decoration:none}
 
 /* תמונה אישית כראש הדמות */
 .fig{display:block;aspect-ratio:330/420}.art>.fig{position:relative}.fig>img{position:absolute;left:0;top:0;width:100%;height:100%}.face{position:absolute;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--rim);box-shadow:0 0 0 calc(var(--h,110px)*.022) var(--rim),0 calc(var(--h,110px)*.02) calc(var(--h,110px)*.05) calc(var(--h,110px)*.02) #1a0d0480}.face img{display:block;width:100%;height:100%;object-fit:cover}.face::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 66% 28%,#ffe9b82e,#ffe9b800 45%);box-shadow:inset 0 -6px 12px -4px #2a140866,inset 0 0 5px #2a140855}
-#mirror>.fig{height:200px;left:-15px;top:-38px}.art.flip .face img{transform:scaleX(-1)}.being:has(.fig) .say{bottom:calc(var(--h)*1.16 + 8px)}.mini .face{--h:44px}
-#face{display:block;width:100%;min-height:44px;margin:-2px 0 4px;font-weight:700;color:#8f3315;text-decoration:underline;text-underline-offset:4px}
+:is(#mirror,.mirror)>.fig{height:200px;left:-15px;top:-38px}.art.flip .face img{transform:scaleX(-1)}.being:has(.fig) .say{bottom:calc(var(--h)*1.16 + 8px)}.mini .face{--h:44px}
+:is(#face,.photo){display:block;width:100%;min-height:44px;margin:-2px 0 4px;font-weight:700;color:#8f3315;text-decoration:underline;text-underline-offset:4px}
 .crop{display:grid;justify-items:center;margin-bottom:6px}.crop canvas{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 5px var(--pink);margin:2px 0 16px;touch-action:none;cursor:grab}.crop canvas:active{cursor:grabbing}.crop label{width:100%}.crop input{height:44px;padding:0;border:0;background:none;accent-color:var(--pink)}
-@media(max-height:700px){#mirror>.fig{height:164px;left:-1px;top:-32px}}
+@media(max-height:700px){:is(#mirror,.mirror)>.fig{height:164px;left:-1px;top:-32px}}
 #plist li button+button{margin-inline-start:0}#plist li button{flex:none;padding:0 8px;max-width:84px}
+
+/* הפרופיל */
+#profile{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 112px);inset-inline-start:10px;width:56px;height:64px;display:grid;place-content:center;justify-items:center;background:var(--deep);color:#fff;border-radius:14px;z-index:5;font-size:.82rem;line-height:1.2}#profile:hover{color:var(--lime)}#profile .mini{width:44px;height:42px;pointer-events:none}#profile .mini>*{height:74px;left:-7px;top:-20px}
+.which{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:6px 0 8px}.which button{min-height:48px;padding:4px 8px;font-weight:700}.which button+button{border-inline-start:2px solid var(--ink)}.which button[aria-pressed=true]{background:var(--lime)}.which button:focus-visible{outline-offset:-5px}

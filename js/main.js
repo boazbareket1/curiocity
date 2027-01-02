@@ -2,7 +2,7 @@ import { rooms, START } from '../data/rooms.js';
 import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
-import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createBoards } from './boards.js'; import { createHealing } from './healing.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createRadio } from './radio.js'; import { createFaces, okFace } from './faces.js';
+import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createBoards } from './boards.js'; import { createHealing } from './healing.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createRadio } from './radio.js'; import { createFaces, okFace } from './faces.js'; import { createProfile } from './profile.js';
 const $ = id => document.getElementById(id), rand = k => { const a = crypto.getRandomValues(new Uint8Array(k)); return Array.from(a, v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
@@ -12,11 +12,11 @@ document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbe
 
 /* ---------- כניסה ---------- */
 const CLOSED = 'הקישור הזה בוטל על ידי מי ששיתף אותו.', PRIVATE = 'זה חדר טיפול פרטי. רק המטפל ומי שנקבעה לו פגישה נכנסים.', shutWhy = e => ({ closed: CLOSED, private: PRIVATE })[e.code];
-const me = Object.assign({ name: '', look: Math.floor(Math.random() * LOOKS), skin: Math.floor(Math.random() * 6), face: '' }, mem.get('me')); me.face = okFace(me.face);
+const me = Object.assign({ name: '', look: Math.floor(Math.random() * LOOKS), skin: Math.floor(Math.random() * 6), face: '' }, mem.get('me')); me.face = okFace(me.face); const myFace = () => me.show === false ? '' : me.face; // show: התמונה נשמרת במכשיר גם כשבוחרים לא להציג אותה
 const invited = new URLSearchParams(location.search).get('h'); let house = /^[a-z0-9]{16,40}$/.test(invited || '') ? invited : null;
 $('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש'; $('lead').textContent = house ? 'הזמינו אתכם לשבת סביב האש. בחרו דמות והיכנסו.' : 'כפר של סקרנות. פותחים מקום, מזמינים חברים ויושבים סביב האש.';
 $('name').value = me.name; $('ver').textContent = VERSION + (env === 'dev' ? ' · עולם ניסיון' : ''); $('demo').hidden = online;
-function drawMe() { $('mirror').innerHTML = beingHTML(me.look, me.skin, me.face); $('face').textContent = me.face ? 'להחליף או להסיר את התמונה' : 'לשים תמונה שלי כראש'; $('skins').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === me.skin)); }
+function drawMe() { const f = myFace(); $('myface').innerHTML = beingHTML(me.look, me.skin, f); $('mirror').innerHTML = beingHTML(me.look, me.skin, f); $('face').textContent = f ? 'להחליף תמונה, או להישאר בלי' : me.face ? 'להציג את התמונה שלי' : 'לשים תמונה שלי כראש'; $('skins').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === me.skin)); }
 skins.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'צבע ' + (i + 1)); b.onclick = () => { me.skin = i; drawMe(); }; $('skins').append(b); }); $('face').onclick = () => faces.choose();
 $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }; $('next').onclick = () => { me.look = (me.look + 1) % LOOKS; drawMe(); }; drawMe();
 
@@ -156,11 +156,13 @@ const healing = createHealing({ net: () => net, info: () => info, house: () => h
 const boards = createBoards({ net: () => net, info: () => info, name: () => me.name, sheet, form, toast, rand, linkify, seen: t => mem.set('ideas-seen', t) });
 
 /* ---------- התמונה שלי כראש הדמות ---------- */
-const faces = createFaces({ net: () => net, get: () => me.face, set: f => { me.face = f; mem.set('me', me); }, sheet, toast, changed: () => { drawMe(); if (self) { world.being(net.uid, self, true); world.syncBeings(all()); people(); } } });
+const faces = createFaces({ net: () => net, get: myFace, has: () => !!me.face, show: v => { me.show = v; mem.set('me', me); }, set: f => { me.face = f; me.show = true; mem.set('me', me); }, sheet, toast, changed: () => { drawMe(); if (self) { world.being(net.uid, self, true); world.syncBeings(all()); people(); } } });
+const profile = createProfile({ me, sheet, closeSheet, toast, photo: done => faces.choose(done), change: p => { Object.assign(me, p); mem.set('me', me); $('name').value = me.name; drawMe(); if ('show' in p) faces.publish(); if (self) patch({ name: me.name, look: me.look, skin: me.skin }); } });
+$('profile').onclick = () => profile.open();
 
 /* ---------- מי בחדר ובדיקת קול ---------- */
 let listOpen = false; const words = { connected: 'הקול מחובר', connecting: 'מתחבר…', new: 'מתחבר…', none: 'מתחבר…', disconnected: 'החיבור נקטע, מנסה שוב', failed: 'אין חיבור קול ברשת הזאת', closed: 'מנותק' };
-$('who').onclick = () => { listOpen = true; const ul = document.createElement('ul'); ul.id = 'plist'; sheet({ title: 'מי כאן', body: ul, actions: [{ label: me.face ? 'התמונה שלי' : 'לשים תמונה שלי כראש', keep: true, run: () => faces.choose() }], onClose: () => { listOpen = false; } }); people(); };
+$('who').onclick = () => { listOpen = true; const ul = document.createElement('ul'); ul.id = 'plist'; sheet({ title: 'מי כאן', body: ul, actions: [{ label: 'הפרופיל שלי', keep: true, run: () => profile.open() }], onClose: () => { listOpen = false; } }); people(); };
 async function people() {
   if (!listOpen || !$('plist')) return; const rows = [];
   for (const [id, d] of Object.entries(all())) {

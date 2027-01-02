@@ -12,10 +12,12 @@ const side = (im, v) => Math.min(im.naturalWidth, im.naturalHeight) / v.z;
 function hold(im, v) { const s = side(im, v) / 2, fx = s / im.naturalWidth, fy = s / im.naturalHeight; v.x = Math.min(1 - fx, Math.max(fx, v.x)); v.y = Math.min(1 - fy, Math.max(fy, v.y)); }
 function draw(x, im, v, n) { const s = side(im, v); x.drawImage(im, v.x * im.naturalWidth - s / 2, v.y * im.naturalHeight - s / 2, s, s, 0, 0, n, n); }
 
-export function createFaces({ net, get, set, changed, sheet, toast }) {
+export function createFaces({ net, get, has, set, show, changed, sheet, toast }) {
   let blocked = false, known = false, hidden = {}, told = false; const seen = new Map(); // seen: מי שנמצא איתנו בחדר
   async function publish(entry) { const n = net(); if (!n) return; try { await n.setFace(blocked ? null : get() || null); } catch (e) { console.info('face', e.code || e.message); if (get() && !told) { told = true; setTimeout(toast, entry ? 6000 : 0, 'התמונה נשמרה אצלכם, אבל החברים עדיין לא רואים אותה.'); } } }
-  function save(f) { set(f); changed(); publish(); }
+  function save(f) { set(f); changed(); publish(); const b = back; back = null; b?.(); }
+
+  function display(v) { show(v); changed(); publish(); const b = back; back = null; b?.(); } // מציגים או מסתירים בלי למחוק את התמונה מהמכשיר
 
   function editor(im) {
     const box = document.createElement('div'), c = document.createElement('canvas'), l = document.createElement('label'), z = document.createElement('input'), p = document.createElement('p'), v = { x: .5, y: .42, z: 1.3 }, pts = new Map(); let gap = 0;
@@ -30,20 +32,21 @@ export function createFaces({ net, get, set, changed, sheet, toast }) {
     c.onwheel = e => { e.preventDefault(); zoom(v.z * (e.deltaY < 0 ? 1.08 : .93)); };
     c.onkeydown = e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); shift(...d); } };
     z.oninput = () => zoom(+z.value); paint();
-    sheet({ title: 'הפנים בעיגול', body: box, actions: [{ label: 'זה הראש שלי', main: true, run: () => { try { save(cut(im, v)); } catch (e) { console.warn(e); toast('לא הצלחנו להכין את התמונה. נסו תמונה אחרת.'); } } }, { label: 'לבחור תמונה אחרת', keep: true, run: choose }] });
+    sheet({ title: 'הפנים בעיגול', body: box, actions: [{ label: 'זה הראש שלי', main: true, run: () => { try { save(cut(im, v)); } catch (e) { console.warn(e); toast('לא הצלחנו להכין את התמונה. נסו תמונה אחרת.'); } } }, { label: 'לבחור תמונה אחרת', keep: true, run: () => choose(true) }] });
   }
   async function load(file) {
     const url = URL.createObjectURL(file), im = new Image();
     try { im.src = url; await im.decode(); if (!im.naturalWidth) throw Error('empty'); editor(im); } catch (e) { console.info('face file', e.name); toast('אי אפשר לפתוח את הקובץ הזה. נסו תמונה אחרת.'); } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
   }
-  function choose() {
+  let back = null; // לאן חוזרים אחרי השמירה
+  function choose(done) { if (typeof done === 'function') back = done; else if (done !== true) back = null;
     const box = document.createElement('div'), l = document.createElement('label'), i = document.createElement('input'), p = document.createElement('p');
     Object.assign(i, { type: 'file', accept: 'image/*', name: 'face' }); l.append('תמונה שלכם, עם הפנים במרכז', i); p.className = 'note-line'; p.textContent = 'כל מי שנמצא איתכם בכפר יראה את התמונה. היא נמחקת מהשרת כשאתם יוצאים, ונשארת רק במכשיר שלכם. העלו רק תמונה של עצמכם.';
     i.onchange = () => { if (i.files[0]) load(i.files[0]); }; box.append(p, l);
-    sheet({ title: 'התמונה שלי כראש', body: box, actions: get() ? [{ label: 'להסיר את התמונה ולחזור לדמות', run: () => save('') }] : [] });
+    sheet({ title: 'התמונה שלי כראש', body: box, actions: has() ? [get() ? { label: 'להישאר בלי תמונה', run: () => display(false) } : { label: 'להציג את התמונה שלי', run: () => display(true) }, { label: 'למחוק את התמונה מהמכשיר', run: () => save('') }] : [] });
   }
   return {
-    choose,
+    choose, publish: () => publish(),
     mine: () => blocked ? '' : get(), of: id => hidden[id] ? '' : seen.get(id)?.face || '',
     sync(ids) { const now = new Set(ids); for (const [id, s] of seen) if (!now.has(id)) { s.off(); seen.delete(id); } for (const id of now) if (!seen.has(id)) { const s = { face: '', off() {} }; seen.set(id, s); s.off = net().watchFace(id, f => { f = okFace(f); if (f !== s.face) { s.face = f; changed(); } }); } },
     clear() { for (const s of seen.values()) s.off(); seen.clear(); },
