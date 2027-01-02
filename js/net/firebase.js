@@ -53,7 +53,13 @@ export default async function (config) {
     async removeItem(box, id) { await D.remove(at(`items/${box}/${id}`)); await D.remove(at(`media/${box}/${id}`)); },
     async media(box, id) { return (await D.get(at(`media/${box}/${id}`))).val(); },
     account: () => ({ google: !auth.currentUser.isAnonymous, email: auth.currentUser.email || '' }),
-    async google() { const p = new U.GoogleAuthProvider(); try { await U.linkWithPopup(auth.currentUser, p); return 'linked'; } catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; await U.signInWithCredential(auth, U.GoogleAuthProvider.credentialFromError(e)); return 'switched'; } },
+    async google() { const p = new U.GoogleAuthProvider(); try { await U.linkWithPopup(auth.currentUser, p); await auth.currentUser.getIdToken(true); return 'linked'; } catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; await U.signInWithCredential(auth, U.GoogleAuthProvider.credentialFromError(e)); return 'switched'; } },
+    // לוח המודעות: המודעות שייכות לכפר, וההצעות נשמרות בתיבה אחת לכל הכפרים
+    watchBoard: (f, no) => D.onValue(at('board'), v => f(v.val() || {}), no),
+    addPost: (b, o) => D.set(at(`board/${b}/${o.id}`), o), removePost: (b, id) => D.remove(at(`board/${b}/${id}`)),
+    sendIdea: o => D.set(top(`suggestions/${uid}/${o.id}`), o), removeIdea: (by, id) => D.remove(top(`suggestions/${by}/${id}`)),
+    async myIdeas() { return (await D.get(top('suggestions/' + uid))).val() || {}; },
+    async allIdeas() { try { return (await D.get(top('suggestions'))).val() || {}; } catch { return null; } }, // null: החשבון הזה אינו מנהל הכפר
     get canClose() { return canClose; }, setClosed: v => D.set(at('closed'), v),
     async kick(id) { await D.set(at('banned/' + id), true); await D.remove(at(`presence/${room}/${id}`)); }
   };

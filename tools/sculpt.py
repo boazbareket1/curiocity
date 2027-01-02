@@ -106,6 +106,29 @@ def signpost(path):
         me=D.meshes.new('s'); me.from_pydata(v,[],f); o=D.objects.new('s',me); C.scene.collection.objects.link(o); o.location=(.03*d,-.09,z); o.rotation_euler=(0,r,0); o.data.materials.append(w); m=o.modifiers.new('b','BEVEL'); m.width=.02; m.segments=3
         for x in (-.05,.05): ball((x*1.3,-.105,z+.0),(.022,.014,.022),mat('nail',(.10,.09,.08),.4,0,0,0),seg=16)
     C.scene.render.filepath=path; bpy.ops.render.render(write_still=True)
+def board(path):
+    # לוח המודעות: שני עמודים, גג קש קטן, קרש לשם וארבעה לוחות עם דפים נעוצים
+    cam=reset(520,520,56); aim(cam,(-.5,-9.6,2.5),(0,0,1.36)); rr=random.Random(11); w=mat('wood',(.36,.17,.065),.55,.05,.1,.5,3,.4); lt=mat('light',(.50,.29,.12),.65,.05,0,.5,5,.35); b=mat('bark',(.17,.10,.06),.85,0,0,.9,8,.4); th=mat('thatch',(.60,.41,.20),.9,.05,0,.3,22,.4); pin=mat('pin',(.7,.1,.05),.2,0,1,0); ink=mat('i',(.12,.08,.07),.9,0,0,0)
+    def box(loc,sc,m,rot=(0,0,0),bev=.02):
+        bpy.ops.mesh.primitive_cube_add(location=loc,rotation=rot); o=C.object; o.scale=sc; put(o,m); [setattr(f,'use_smooth',False) for f in o.data.polygons]; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); q=o.modifiers.new('b','BEVEL'); q.width=bev; q.segments=3; return o
+    for x in (-1.12,1.12): bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=2.5,location=(x,.1,1.25),vertices=24); put(C.object,b)
+    box((0,.08,1.17),(1.08,.045,.70),lt); box((0,-.02,2.06),(1.16,.05,.17),w,(0,.008,0))
+    for x in (-.53,.53):
+        for z in (.83,1.51):
+            for q in (-1,1): box((x,-.005,z+q*.30),(.50,.04,.028),w,bev=.01); box((x+q*.475,-.005,z),(.028,.04,.30),w,bev=.01)
+    cols=[(.93,.87,.72),(.86,.72,.36),(.66,.76,.50),(.90,.62,.44)]
+    for k,(x,z) in enumerate([(-.53,1.51),(.53,1.51),(-.53,.83),(.53,.83)]):
+        pa=mat('p%d'%k,cols[k],.85,.1,0,.15,12,.08)
+        for i,dx in enumerate((-.23,.20)):
+            h=.17+.03*rr.random(); y=.01-.012*i; a=rr.uniform(-.09,.09); dz=rr.uniform(-.03,.03); box((x+dx,y,z+dz),(.17,.004,h),pa,(0,a,0),.002); ball((x+dx,y-.02,z+dz+h*.8),(.024,.02,.024),pin,seg=16)
+            for j,l in enumerate((.11,.12,.08)): box((x+dx,y-.007,z+dz+.05-j*.07),(l,.002,.009),ink,(0,a,0),.001)
+    for side in (-1,1):
+        for row in range(3):
+            for i in range(110):
+                x=-1.45+i/109*2.9+rr.uniform(-.03,.03); y0=.1+side*(.02+row*.16); z0=2.72-row*.12; L=.34+rr.uniform(-.04,.06); ang=1.0
+                bpy.ops.mesh.primitive_cone_add(radius1=.019,radius2=.006,depth=L,vertices=6,location=(x,y0+side*math.sin(ang)*L/2,z0-math.cos(ang)*L/2),rotation=(side*ang,rr.uniform(-.12,.12),0)); put(C.object,th)
+    bpy.ops.mesh.primitive_cylinder_add(radius=.06,depth=3.0,location=(0,.1,2.73),rotation=(0,math.pi/2,0),vertices=20); put(C.object,lt)
+    C.scene.render.filepath=path; C.scene.view_settings.exposure=.35; bpy.ops.render.render(write_still=True)
 def book(path):
     cam=reset(200,240,48); aim(cam,(-2.2,-8.2,2.8),(0,0,.62)); cam.data.lens=120
     for i,(x,h,t,c,a) in enumerate([(-.30,1.1,.17,(.55,.12,.06),0),(-.08,1.25,.2,(.07,.22,.24),0),(.17,1.0,.15,(.70,.45,.10),.0),(.44,1.05,.17,(.20,.28,.10),.2)]):
@@ -150,6 +173,7 @@ if __name__=='__main__':
     os.makedirs('out',exist_ok=True); a=sys.argv[1]
     if a=='leaves': [big(k,f'out/{k}.png') for k in ('banana','heart','palm','fern')]
     elif a=='sign': signpost('out/signpost.png')
+    elif a=='board': board('out/board.png')
     elif a=='home': signpost('out/signpost.png'); book('out/book.png'); disc('out/disc.png')
     elif a=='test':
         for i in range(6): creature(i,i,f'out/t{i}.png',(300,380),24)
