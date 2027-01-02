@@ -10,20 +10,22 @@ export function createBoards(c) {
   let posts = {}, showing = null, off = null, ready = true;
   const list = k => Object.values(posts[k] || {}).sort((a, b) => b.t - a.t), fail = e => { console.warn(e); c.toast('הפעולה לא הצליחה. נסו שוב.'); };
   const all = { label: 'לכל הלוחות', keep: true, run: () => home() };
+  const nav = k => boards[k].at ? [] : [all]; // לוח שתלוי במבנה לא מוביל ללוח שליד השער
   const note = (k, text, who, ...more) => { const p = el('p'); c.linkify(p, text); const li = el('li', {}, p, el('small', { textContent: who }), ...more); li.style.background = boards[k].color; return li; };
   const remove = (run, back) => el('button', { type: 'button', textContent: 'להסיר', onclick: () => c.sheet({ title: 'להסיר מהלוח?', text: 'אי אפשר לשחזר אחרי ההסרה.', actions: [{ label: 'להסיר', main: true, keep: true, run: () => run().then(back).catch(e => { fail(e); back(); }) }, { label: 'להשאיר', keep: true, run: back }] }) });
 
-  function open() { off ||= c.net().watchBoard(v => { ready = true; posts = v; showing?.(); }, () => { ready = false; showing?.(); }); home(); }
+  const watch = () => { off ||= c.net().watchBoard(v => { ready = true; posts = v; showing?.(); }, () => { ready = false; showing?.(); }); };
+  function open(k) { watch(); k ? board(k) : home(); }
   const view = (o, again) => { c.sheet({ ...o, onClose: () => { showing = null; } }); showing = again; }; // מתעדכן כשמישהו תולה משהו, אבל לא באמצע כתיבה
   function home() {
-    const tiles = Object.entries(boards).map(([k, b]) => { const n = list(k).length, t = el('button', { type: 'button', onclick: () => b.inbox ? ideas() : board(k) }, el('b', { textContent: b.name }), el('span', { textContent: b.hint }), ...(n ? [el('small', { textContent: n === 1 ? 'מודעה אחת' : n + ' מודעות' })] : [])); t.style.background = b.color; return t; });
+    const tiles = Object.entries(boards).filter(([, b]) => !b.at).map(([k, b]) => { const n = list(k).length, t = el('button', { type: 'button', onclick: () => b.inbox ? ideas() : board(k) }, el('b', { textContent: b.name }), el('span', { textContent: b.hint }), ...(n ? [el('small', { textContent: n === 1 ? 'מודעה אחת' : n + ' מודעות' })] : [])); t.style.background = b.color; return t; });
     view({ title: 'לוח המודעות', body: el('div', { className: 'boards' }, ...tiles) }, home);
   }
-  const closed = (k, again) => view({ title: boards[k].name, text: 'הלוח ייפתח אחרי עדכון הכללים ב־Firebase.', actions: [all] }, again);
+  const closed = (k, again) => view({ title: boards[k].name, text: 'הלוח ייפתח אחרי עדכון הכללים ב־Firebase.', actions: nav(k) }, again);
   function board(k) {
     const b = boards[k], net = c.net(), owner = c.info()?.owner === net.uid, back = () => board(k); if (!ready) return closed(k, back);
     const ul = el('ul', { className: 'pins' }, ...list(k).map(o => note(k, o.text, o.byName + ', ' + day(o.t), ...(o.by === net.uid || owner ? [remove(() => net.removePost(k, o.id), back)] : []))));
-    view({ title: b.name, ...(ul.children.length ? { body: ul } : { text: b.empty }), actions: [{ label: 'לתלות מודעה', main: true, keep: true, run: () => write(k) }, all] }, back);
+    view({ title: b.name, ...(ul.children.length ? { body: ul } : { text: b.empty }), actions: [{ label: 'לתלות מודעה', main: true, keep: true, run: () => write(k) }, ...nav(k)] }, back);
   }
   const write = k => c.sheet({ title: boards[k].name, body: c.form([{ id: 'text', label: boards[k].ask, max: 500, long: true }], 'לתלות בלוח', async v => {
     if (!v.text) return 'כתבו משהו קודם'; const net = c.net(), id = 'b' + c.rand(12); await net.addPost(k, { id, text: v.text, by: net.uid, byName: c.name(), t: Date.now() }); setTimeout(() => board(k)); return '';

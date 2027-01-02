@@ -4,7 +4,7 @@
 import { rooms, places } from '../data/rooms.js';
 import { beingHTML } from './art.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const W = 700, H = 760, SPARE = [[572, 672], [112, 690], [350, 250]]; // SPARE: למקום חדש שעוד אין לו at
+const W = 700, H = 960, SPARE = [[475, 875], [330, 880], [610, 870]]; // SPARE: למקום חדש שעוד אין לו at
 const wait = ms => new Promise(r => setTimeout(r, ms)), shuffle = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
 const open = () => Object.keys(places).filter(k => rooms[places[k].room]);
 const keyOf = room => open().find(k => places[k].room === room), nameOf = k => rooms[places[k].room].name, hidden = room => !!rooms[room]?.private;
@@ -23,7 +23,7 @@ function layout() { let n = 0; return Object.fromEntries(open().map(k => [k, pla
 // הקשת זהה בשני הכיוונים, כדי שהמסלול המנוקד ייפול בדיוק על השביל המצויר
 const curve = (a, b) => { const [p, q] = a[0] * 1e3 + a[1] < b[0] * 1e3 + b[1] ? [a, b] : [b, a], dx = q[0] - p[0], dy = q[1] - p[1], s = (p[0] + q[1]) % 2 ? .13 : -.13; return `M${a[0]} ${a[1]}Q${(p[0] + q[0]) / 2 - dy * s} ${(p[1] + q[1]) / 2 + dx * s} ${b[0]} ${b[1]}`; };
 function terrain(at) {
-  let seed = 11; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647, spots = Object.values(at), river = [[150, 0], [138, 110], [60, 215], [125, 330], [225, 440], [245, 540], [205, 650], [255, 760]];
+  let seed = 11; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647, spots = Object.values(at), river = [[150, 0], [138, 110], [60, 210], [120, 310], [232, 425], [240, 590], [245, 740], [190, 850], [225, 960]];
   const flow = river.slice(1).reduce((d, p, i) => { const q = river[i], m = (q[1] + p[1]) / 2; return d + `C${q[0]} ${m} ${p[0]} ${m} ${p[0]} ${p[1]}`; }, `M${river[0]}`);
   const done = new Set(), ways = []; for (const k in at) for (const t of places[k].to || []) { const id = [k, t].sort().join(); if (at[t] && !done.has(id) && Math.hypot(at[k][0] - at[t][0], at[k][1] - at[t][1]) < 430) { done.add(id); ways.push([at[k], at[t]]); } }
   const wet = (x, y) => river.some((p, i) => i && y >= river[i - 1][1] - 10 && y <= p[1] + 10 && Math.abs(x - (river[i - 1][0] + (p[0] - river[i - 1][0]) * (y - river[i - 1][1]) / (p[1] - river[i - 1][1]))) < 44);
@@ -78,12 +78,12 @@ export function createFinder(c) {
       else {
         const lost = picked; picked = way = null;
         if (w.state === 'none' || w.state === 'shut') found.replaceChildren(line(w.state === 'none' ? 'עוד לא הייתם בכפר, ולכן אין את מי לחפש. נגיעה במקום על המפה לוקחת אליו.' : 'הכפר סגור עכשיו, ולכן אי אפשר לראות מי נמצא בו.'));
-        else if (!q) found.replaceChildren(line(lost ? 'מי שחיפשתם כבר לא בכפר.' : w.state === 'load' ? 'מסתכלים מי נמצא בכפר…' : people.length ? 'כתבו שם, או געו בדמות על המפה. נגיעה במקום עוברת אליו.' : 'אין עכשיו עוד אף אחד בכפר. נגיעה במקום על המפה עוברת אליו.'));
+        else if (!q) found.replaceChildren(line(lost ? 'מי שחיפשתם כבר לא על המפה.' : w.state === 'load' ? 'מסתכלים מי נמצא בכפר…' : people.length ? 'כתבו שם, או געו בדמות על המפה. נגיעה במקום עוברת אליו.' : 'אין עכשיו עוד אף אחד בכפר. נגיעה במקום על המפה עוברת אליו.'));
         else {
           const hit = people.filter(p => plain(p.name).includes(q)).sort((a, b) => plain(b.name).startsWith(q) - plain(a.name).startsWith(q) || a.name.localeCompare(b.name, 'he')), doors = w.homes.filter(h => plain(h.name).includes(q)), ul = el('ul', { className: 'rows' });
           for (const p of hit.slice(0, 20)) ul.append(row(face(p), p.name, where(p), 'איך מגיעים', () => pick(p)));
           for (const h of doors.slice(0, 8)) ul.append(row(el('span', { className: 'thumb' }, el('img', { alt: '', src: `assets/outside/${/^(hut|pavilion|stilts|lodge)$/.test(h.out || h.scene) ? h.out || h.scene : 'hut'}.webp` })), h.name, 'בית בכפר. נכנסים אם הדלת פתוחה', 'לבקר', () => { c.closeSheet(); c.go(h.h); }));
-          found.replaceChildren(...(hit.length ? [] : [line(`אין עכשיו בכפר מישהו בשם "${input.value.trim()}".` + (doors.length ? ' אולי בבית:' : ' מי שנמצא בתוך בית לא מופיע במפה.'))]), ...(ul.children.length ? [ul] : []));
+          found.replaceChildren(...(hit.length ? [] : [line(`אין עכשיו על המפה מישהו בשם "${input.value.trim()}".` + (doors.length ? ' אולי בבית:' : ' מי שבתוך בית או בחדר פרטי לא מופיע.'))]), ...(ul.children.length ? [ul] : []));
         }
       }
       route();
@@ -103,7 +103,7 @@ export function createFinder(c) {
       for (let k = 0; k < 25 && !c.near()[p.id]; k++) { await wait(160); if (trip !== t) return; if (t.w.at(p.id) && t.w.at(p.id).room !== now.room) break; }
       const d = c.near()[p.id]; if (d) { stop(); const side = d.x > c.world.me.x ? -1 : 1; c.world.goTo(d.x + side * 62, d.y + 8, () => { c.toast('הגעתם אל ' + p.name + '.'); glow(p.id); }, 12000); return; }
     }
-    stop(); c.toast(p.name + ' כבר לא בכפר. אפשר לחפש שוב במפה.');
+    stop(); c.toast(p.name + ' כבר לא על המפה. אפשר לחפש שוב.');
   }
   function glow(id) { const e = c.world.beings.get(id)?.e; if (!e) return; e.classList.add('found'); setTimeout(() => e.classList.remove('found'), 5000); }
   // תחנה בדרך: הדמות הולכת לפינה אחת במקום, ואז ממשיכים. נגיעה בקרקע עוצרת את ההמשך האוטומטי
