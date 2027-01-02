@@ -22,13 +22,13 @@ $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }
 
 /* ---------- מצב ---------- */
 let net, info, self = null, others = {}, bots = {}, moving = false, moveT = 0, pend = null, live = false;
-const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), spot: k => homes.spot(k), slot: (i, it) => homes.slot(i, it) });
+const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), tap: (o, b, e, walk) => objectTypes[o.type].tap?.(o, app, b, e, walk), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), spot: k => homes.spot(k), slot: (i, it) => homes.slot(i, it) });
 const voice = createVoice({ send: (id, sid, m) => net.signal(id, sid, m), onTalk: t => patch({ talk: t }), onState: people });
 const ambience = createAmbience(() => voice.audio()), travel = createTravel($('veil'), () => voice.audio(), () => ambience.off ? 0 : ambience.vol('village'));
 function soundUI() { $('sound').innerHTML = ambience.off ? icons.soundOff : icons.sound; $('sound').setAttribute('aria-pressed', !ambience.off); }
 $('sound').onclick = () => {
   const body = document.createElement('div'); body.className = 'mixer';
-  for (const [k, t] of [['village', 'ציפורים'], ['stream', 'מים']]) { const l = document.createElement('label'), i = document.createElement('input'); Object.assign(i, { type: 'range', min: 0, max: 100, step: 1, value: ambience.mix[k], name: k }); l.append(t, i); i.oninput = () => { if (ambience.off) { ambience.toggle(); soundUI(); paint(); } ambience.set(k, +i.value); }; body.append(l); }
+  for (const [k, t] of [['village', 'ציפורים'], ['stream', 'מים'], ['place', 'צלילי המקום']]) { const l = document.createElement('label'), i = document.createElement('input'); Object.assign(i, { type: 'range', min: 0, max: 100, step: 1, value: ambience.mix[k], name: k }); l.append(t, i); i.oninput = () => { if (ambience.off) { ambience.toggle(); soundUI(); paint(); } ambience.set(k, +i.value); }; body.append(l); }
   const p = document.createElement('p'); p.className = 'note-line'; p.textContent = 'רק אתם שומעים את השינוי. קולות החברים לא מושפעים.'; const b = document.createElement('button'); b.type = 'button'; const paint = () => { b.textContent = ambience.off ? 'להפעיל את צלילי הרקע' : 'להשתיק את צלילי הרקע'; }; paint(); b.onclick = () => { ambience.toggle(); soundUI(); paint(); };
   const d = document.createElement('div'); d.className = 'acts'; d.append(b); body.append(p, d); sheet({ title: 'צלילי הרקע', body });
 }; soundUI();
@@ -61,7 +61,7 @@ async function land(id) {
 function refresh() { if (!self) return; const a = all(); world.syncBeings(a); voice.sync({ ...self, id: net.uid, get x() { return self.x; }, get y() { return self.y; }, get zone() { return self.zone; } }, a); $('count').textContent = Object.keys(a).length + 1; people(); }
 setInterval(() => { if (self && !$('game').hidden) refresh(); }, 5000);
 async function teleport(to) {
-  if (moving) return; moving = true; voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
+  if (moving) return; moving = true; ambience.play(rooms[to].sound); voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
   await Promise.all([travel.shut(), soon(rooms[to]), off]);
   try { await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
   await travel.open(info.meta); moving = false;

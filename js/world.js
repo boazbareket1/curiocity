@@ -39,7 +39,7 @@ export function createWorld(view, hooks) {
     seats = room.seats.map(s => {
       const h = tall(s.z) * s.size, b = el('button', 'seat', layer); b.type = 'button'; if (s.cushion === null) b.classList.add('bare'); else b.innerHTML = thing('c' + s.cushion); b.style.cssText = `left:${s.x}px;top:${s.y}px;width:${(h * .88).toFixed(1)}px;z-index:${s.z}`;
       b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; sit(s.id); }); const f = room.fire || s; return { ...s, h, b, from: near(s.x + (f.x - s.x) * (s.z - s.y > 3 ? .24 : 0), s.y + (f.y - s.y) * (s.z - s.y > 3 ? .24 : 0) + (s.z - s.y > 3 ? 0 : 6)) }; });
-    for (const z of room.zones) if (z.sign) { const s = el('div', 'sign', layer); s.textContent = z.name; s.style.cssText = `left:${z.sign[0]}px;top:${z.sign[1]}px;z-index:${Math.round(z.sign[1])}`; }
+    for (const z of room.zones) if (z.sign) { const s = el('div', 'sign', layer); s.textContent = z.name; s.classList.add('way'); s.style.cssText = `left:${z.sign[0]}px;top:${z.sign[1]}px;z-index:${Math.round(z.sign[1])}`; s.addEventListener('click', e => { e.stopPropagation(); if (me && !dragged) goTo(z.x, z.y); }); }
     for (const s of room.spots || []) { const b = el('button', 'spot ' + s.kind, layer), [x, y, w, h] = s.rect; b.type = 'button'; b.setAttribute('aria-label', s.label); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; if (s.kind === 'exit') goTo(x + w / 2, y + h, () => hooks.spot(s.kind)); else hooks.spot(s.kind); }); if (s.sign) { const g = el('div', 'sign', layer); g.textContent = s.label; g.style.cssText = `left:${s.sign[0]}px;top:${s.sign[1]}px;z-index:3`; } }
     slots = (room.slots || []).map(([x, y, w, h], i) => { const b = el('button', 'slot', layer); b.type = 'button'; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--w:${w}px`; b.addEventListener('click', e => { e.stopPropagation(); if (!dragged) hooks.slot(i, b.item || null); }); return b; });
     shelfEls = (room.shelf || []).map(([x, y]) => { const i = el('i', 'token', layer); i.style.cssText = `left:${x}px;top:${y}px`; return i; });
@@ -64,7 +64,7 @@ export function createWorld(view, hooks) {
   function addObject(o) {
     const t = objectTypes[o.type]; if (!t || objs.has(o.id)) return; const [x, y] = near(o.x, Math.min(o.y, room.h - 14));
     const b = el('button', 'obj ' + o.type, layer); b.type = 'button'; b.style.cssText = `left:${x}px;top:${y}px;z-index:${Math.round(y)};--h:${tall(y).toFixed(1)}px`;
-    t.draw(b, o); b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; goTo(x, y + 14, () => hooks.open(o, b)); });
+    t.draw(b, o); b.addEventListener('click', e => { e.stopPropagation(); if (dragged || hooks.tap(o, b, e, (then, ms) => goTo(x, y + 14, then, ms))) return; goTo(x, y + 14, () => hooks.open(o, b)); });
     objs.set(o.id, { b, fixed: room.fixed.some(f => f.id === o.id) });
   }
   function syncObjects(list) { const ids = new Set(list.map(o => o.id)); for (const [id, v] of objs) if (!v.fixed && !ids.has(id)) { v.b.remove(); objs.delete(id); } list.forEach(addObject); }
@@ -83,7 +83,8 @@ export function createWorld(view, hooks) {
   function syncBeings(map) { for (const id of [...beings.keys()]) if (beings.get(id) !== me && !map[id]) { beings.get(id).e.remove(); beings.delete(id); } for (const id in map) being(id, map[id]); seatUI(); }
 
   /* תנועה */
-  function goTo(x, y, then) { const to = near(x, y); if (seat) stand(); look = [0, 0]; goal = { path: route(near(me.x, me.y), to), then }; return to; }
+  // ms: לא מחכים יותר מזה. then מופעל תוך כדי הליכה, ונגיעה במקום אחר לפני כן מבטלת אותו
+  function goTo(x, y, then, ms = Infinity) { const to = near(x, y); if (seat) stand(); look = [0, 0]; goal = { path: route(near(me.x, me.y), to), then, by: performance.now() + ms }; return to; }
   let drag = null, dragged = false;
   view.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, l: [...look] }; dragged = false; });
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 10) return; dragged = true; look = [drag.l[0] - dx, drag.l[1] - dy]; follow(1); });
@@ -97,6 +98,7 @@ export function createWorld(view, hooks) {
   function step(dt) {
     let dx = 0, dy = 0; const px = me.x, py = me.y, sp = 1.75 * tall(me.y) + 45;
     for (const k of keys) { dx += dirs[k][0]; dy += dirs[k][1]; }
+    if (goal?.then && performance.now() > goal.by) { const f = goal.then; goal.then = null; f(); }
     if (dx || dy) { if (seat) stand(); goal = null; look = [0, 0]; const q = Math.hypot(dx, dy), nx = me.x + dx / q * sp * dt, ny = me.y + dy / q * sp * .6 * dt; if (open(cell(nx), cell(ny))) { me.x = nx; me.y = ny; } else if (open(cell(nx), cell(me.y))) me.x = nx; else if (open(cell(me.x), cell(ny))) me.y = ny; }
     else if (goal) {
       if (!goal.path.length) { const f = goal.then; goal = null; f?.(); if (!me) return; }

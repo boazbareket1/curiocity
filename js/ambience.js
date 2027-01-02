@@ -1,9 +1,11 @@
-// צלילי הרקע של כל מקום. בחדר: sound: { stream: .4 } כלומר קובץ מ-assets/sounds ועוצמה. הקבצים מחזוריים (tools/ambience.py).
-const LEN = { stream: 44, village: 56 };
+// צלילי הרקע של כל מקום. בחדר: sound: { stream: .4 } כלומר קובץ מ-assets/sounds ועוצמה. הקבצים מחזוריים (tools/ambience.py, tools/scenes.py).
+const LEN = { stream: 44, village: 56, babble: 30, falls: 24, fire: 24, cave: 40, tunnel: 36, breeze: 32, craft: 32, indoors: 32 };
+// לאיזה מחוון שייך כל צליל: ציפורים, מים, או צלילי המקום
+const KIND = { village: 'village', cave: 'village', tunnel: 'village', stream: 'stream', babble: 'stream', falls: 'stream' }, kind = k => KIND[k] || 'place';
 export function createAmbience(sound) {
-  let out = null, want = {}, off = false, soft = false; const on = {}, data = {}, mix = { village: 50, stream: 50 };
+  let out = null, want = {}, off = false, soft = false; const on = {}, data = {}, mix = { village: 50, stream: 50, place: 50 };
   try { off = localStorage.getItem('curio-quiet') === '1'; Object.assign(mix, JSON.parse(localStorage.getItem('curio-mix')) || {}); } catch {}
-  const vol = k => (mix[k] / 50) ** 1.7, aim = k => want[k] * vol(k); // 50 = העוצמה שנקבעה בחדר
+  const vol = k => (mix[k] / 50) ** 1.7, aim = k => want[k] * vol(kind(k)); // 50 = העוצמה שנקבעה בחדר
   const level = () => off || document.hidden ? 0 : soft ? .4 : 1;
   const fade = (g, v, s) => { const c = g.context, t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, s); };
   function master() { const c = sound(); if (!out) { out = c.createGain(); out.gain.value = 0; out.connect(c.destination); } fade(out, level(), .5); return c; }
@@ -16,5 +18,5 @@ export function createAmbience(sound) {
       } catch (e) { delete data[k]; console.warn('ambience', e); } }
   }
   document.addEventListener('visibilitychange', () => { if (out) fade(out, level(), .3); });
-  return { play(w) { want = w || {}; apply(); }, duck(v) { soft = v; if (out) fade(out, level(), .4); }, toggle() { off = !off; try { localStorage.setItem('curio-quiet', off ? '1' : '0'); } catch {} apply(); return off; }, set(k, v) { mix[k] = v; try { localStorage.setItem('curio-mix', JSON.stringify(mix)); } catch {} if (on[k]) fade(on[k].g, aim(k), .06); }, mix, vol, level: k => on[k]?.g.gain.value ?? 0, get off() { return off; }, get playing() { return Object.keys(on); }, get gain() { return out?.gain.value || 0; } };
+  return { play(w) { want = w || {}; apply(); }, duck(v) { soft = v; if (out) fade(out, level(), .4); }, toggle() { off = !off; try { localStorage.setItem('curio-quiet', off ? '1' : '0'); } catch {} apply(); return off; }, set(k, v) { mix[k] = v; try { localStorage.setItem('curio-mix', JSON.stringify(mix)); } catch {} for (const q in on) if (kind(q) === k) fade(on[q].g, aim(q), .06); }, mix, vol, level: k => on[k]?.g.gain.value ?? 0, get off() { return off; }, get playing() { return Object.keys(on); }, get gain() { return out?.gain.value || 0; } };
 }
