@@ -17,6 +17,7 @@
 | `js/map.js` | מפת הכפר, חיפוש חבר לפי שם ודרך ההרפתקאות |
 | `js/travel.js` | המעבר דרך השיחים |
 | `js/media.js` | הקטנת תמונות והצגת סרטונים |
+| `js/radio.js` | הרדיו של הבית: תחנות, ווליום ומוזיקה מהמכשיר |
 | `js/fx.js` | אש, אבק אור ונצנוצי מים |
 | `assets/` | הצילום, החלקים שנגזרו ממנו והדמויות |
 | `tools/` | הקוד שפיסל את הדמויות ב-Blender וגזר את הספסלים |
@@ -41,7 +42,8 @@
 
 | גרסה | commit |
 |---|---|
-| 0.16.0, מפת הכפר: חיפוש חבר לפי שם ודרך הרפתקאות | הנוכחית |
+| 0.17.0, מפת הכפר: חיפוש חבר לפי שם ודרך הרפתקאות | הנוכחית |
+| 0.16.0, רדיו בבתים | `b03e7fd` |
 | 0.15.2, הזמנה במחשב נפתחת ישר בוואטסאפ ווב | `370b92e` |
 | 0.15.1, יציאה מהבית לכל מקום בכפר | `9fb5f4b` |
 | 0.15.0, לוח מודעות ולוח הצעות (דורש פרסום כללים) | `d849222` |
@@ -73,4 +75,4 @@
 
 ## קרדיטים לצלילים
 
-הקלטת הנחל: gluckose, [Freesound 333987](https://freesound.org/people/gluckose/sounds/333987/), CC0. ציפורי הרקע: kvgarlic, [Freesound 156826](https://freesound.org/people/kvgarlic/sounds/156826/), CC0. שתיהן נלקחו מפרויקט [Blanket](https://github.com/rafaelmardojai/blanket). קריאות ציפורי הג'ונגל נוצרו בקוד (`tools/birds.py`), וגם צלילי המקומות: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית (`tools/scenes.py`).
+הקלטת הנחל: gluckose, [Freesound 333987](https://freesound.org/people/gluckose/sounds/333987/), CC0. ציפורי הרקע: kvgarlic, [Freesound 156826](https://freesound.org/people/kvgarlic/sounds/156826/), CC0. שתיהן נלקחו מפרויקט [Blanket](https://github.com/rafaelmardojai/blanket). קריאות ציפורי הג'ונגל נוצרו בקוד (`tools/birds.py`), וגם צלילי המקומות: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית (`tools/scenes.py`), ותחנות הרדיו: חליל, ציפורים, נבל ופד (`tools/radio_sounds.py`).
