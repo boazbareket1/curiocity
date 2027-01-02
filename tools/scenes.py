@@ -1,4 +1,4 @@
-"""צלילי המקומות, סינתזה בלבד: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית. python3 tools/scenes.py
+"""צלילי המקומות, סינתזה בלבד: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית. python3 tools/scenes.py [שם צליל]
 הכול נבנה על מעגל זמן (גם ההד), לכן הלולאה בדפדפן בלי תפר. האורכים תואמים ל-LEN ב-js/ambience.js."""
 import os, subprocess, sys, tempfile, wave, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from birds import whistle
@@ -61,5 +61,17 @@ def indoors(r, L=32):  # הכפר מבעד לקיר, ופעמוני במבוק
     for at in (4.6, 11.9, 18.4, 25.6):
         for i in range(r.integers(2, 5)): put(b, at + i * r.uniform(.22, .5), modes(r.choice(notes), .12, ((1, 1.), (2.76, .12))), r.uniform(.25, .75), r.uniform(.12, .3))
     return out + b + hall(b, r, .9, 2200, .015) * .4 + noise(r, L, 200, 800, 2) * .008 * slow(r, L, 5, .3)
+def park(r, L=32):  # גלגל עץ מסתובב לאט, גלגיליות על הרמפה, דגלונים ברוח ופעמוני במבוק
+    y = np.zeros((L * R, 2)); wind = noise(r, L, 260, 1500, 2) * slow(r, L, 5, .15) ** 1.5 * .10
+    for k in range(16): put(y, k * 2. + r.normal(0, .05), modes(r.uniform(196, 232), .05, ((1, 1.), (2.4, .3))), .25, r.uniform(.06, .12))  # נקישת הגלגל
+    for at, d in ((3.2, 2.6), (12.4, 3.1), (21.5, 2.4)):  # גלישה הלוך ושוב, מצד לצד
+        k = int(d * R); x = spec(r.standard_normal((k, 1)), 140, 800, 2)[:, 0] * np.sin(np.linspace(0, np.pi, k)) ** 1.5 * (.55 + .45 * np.cos(np.linspace(0, 4 * np.pi, k))); q = np.linspace(.2, .8, k); i = (int(at * R) + np.arange(k)) % len(y); y[i] += (x * .55 / x.std())[:, None] * .16 * np.stack([np.cos(q * np.pi / 2), np.sin(q * np.pi / 2)], 1)
+    for at in (6.6, 16.2, 17.1, 25.9):  # קפיצה רכה על הטרמפולינה
+        put(y, at, modes(82, .09, ((1, 1.), (1.9, .25))), .7, .35)
+    b = np.zeros_like(y); notes = [392, 440, 523, 587, 659, 784]
+    for at in (1.5, 9.4, 19., 27.8):
+        for i in range(r.integers(3, 6)): put(b, at + i * r.uniform(.18, .42), modes(r.choice(notes), .14, ((1, 1.), (2.76, .12))), r.uniform(.25, .75), r.uniform(.10, .22))
+    return y + b + hall(y + b, r, .8, 2400, .015) * .3 + wind
 if __name__ == '__main__':
-    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035))): save(f(np.random.default_rng(40 + i)), f.__name__, rms)
+    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035), (park, .04))):
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: save(f(np.random.default_rng(40 + i)), f.__name__, rms)

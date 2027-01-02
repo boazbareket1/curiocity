@@ -54,7 +54,7 @@ export const rooms = {
       { type: 'pod', id: 'p1', x: 1234, y: 748, data: { set: 0 } },
       { type: 'pod', id: 'p2', x: 400, y: 822, data: { set: 1 } },
       { type: 'trails', id: 'trails', x: 868, y: 738, data: { to: ['homes', 'stream', 'caves'] } },
-      { type: 'trails', id: 'trails2', x: 1112, y: 503, data: { to: ['glade', 'wonder', 'workshop'], big: 1.4 } },
+      { type: 'trails', id: 'trails2', x: 1112, y: 503, data: { to: ['glade', 'park', 'workshop'], big: 1.4 } },
       { type: 'pod', id: 'p3', x: 1066, y: 432, data: { set: 2 } }
     ]
   },
@@ -191,7 +191,7 @@ export const rooms = {
     ],
     fixed: [
       { type: 'trails', id: 'trails', x: 452, y: 752, data: { to: ['village', 'stream', 'workshop'] } },
-      { type: 'trails', id: 'trails2', x: 1205, y: 486, data: { to: ['wonder', 'caves', 'workshop'], big: 1.4 } },
+      { type: 'trails', id: 'trails2', x: 1205, y: 486, data: { to: ['park', 'caves', 'workshop'], big: 1.4 } },
       { type: 'pod', id: 'p1', x: 560, y: 690, data: { set: 0 } },
       { type: 'pod', id: 'p2', x: 1060, y: 645, data: { set: 4 } }
     ]
@@ -338,10 +338,58 @@ export const rooms = {
       { kind: 'homes', label: 'מגרש לבית', rect: [605, 350, 285, 44], sign: [748, 378] }
     ],
     fixed: [
-      { type: 'trails', id: 'trails', x: 1120, y: 806, data: { to: ['village', 'glade', 'wonder'], big: .78 } },
+      { type: 'trails', id: 'trails', x: 1120, y: 806, data: { to: ['village', 'glade', 'park'], big: .78 } },
       { type: 'trails', id: 'trails2', x: 1132, y: 468, data: { to: ['waterfall', 'caves', 'stream'], big: 1.15 } },
       { type: 'pod', id: 'p1', x: 372, y: 752, data: { set: 4 } },
       { type: 'pod', id: 'p2', x: 700, y: 428, data: { set: 1 } }
+    ]
+  },
+  park: { // המתקנים נבנו ב-tools/park.py. from: לאן הולכים לפני שעולים על מתקן. bounce: קופצים במקום
+    name: 'לונהפארק האתגר', dir: 'assets/park/', w: 1500, h: 844, sound: { park: .4, village: .14 }, depth: { y0: 170, k: .2 }, spawn: [660, 785],
+    walk: [
+      [[395, 655], [640, 641], [1050, 648], [1068, 672], [1200, 712], [1300, 745], [1290, 800], [1250, 832], [290, 832], [290, 768], [385, 735], [392, 690]],  // הדשא
+      [[565, 613], [640, 645], [858, 645], [935, 613], [876, 474], [824, 486], [676, 486], [624, 474]],  // הרמפה
+      [[690, 490], [690, 466], [845, 456], [865, 476], [824, 492]],
+      [[845, 470], [800, 442], [810, 425], [800, 405], [760, 393], [767, 376], [787, 362], [755, 360], [722, 395], [755, 412], [768, 440], [755, 468]],  // שביל האור
+      [[340, 520], [300, 505], [200, 500], [100, 508], [50, 530], [70, 550], [120, 562], [210, 565], [270, 557], [335, 538]],  // במת האבן
+      [[392, 578], [300, 606], [245, 576], [260, 548], [335, 528], [375, 552]], [[300, 600], [395, 572], [398, 665], [385, 690], [330, 645]]  // המדרגות והדרך אליהן
+    ],
+    blocks: [{ x: 651, y: 722, rx: 104, ry: 15 }, { x: 898, y: 722, rx: 82, ry: 22 }, { x: 1085, y: 754, rx: 128, ry: 50 }, { x: 432, y: 704, rx: 24, ry: 11 }, { x: 478, y: 689, rx: 24, ry: 11 }, { x: 516, y: 671, rx: 24, ry: 11 }],
+    front: [{ src: 'bench-a.webp', x: 552.0, y: 667.9, w: 196.2, z: 735 }, { src: 'bench-b.webp', x: 815.2, y: 655.1, w: 168.9, z: 745 }, { src: 'beam.webp', x: 145.0, y: 655.1, w: 231.2, z: 745 }, { src: 'stump-a.webp', x: 412.3, y: 670.2, w: 39.0, z: 704 }, { src: 'stump-b.webp', x: 458.9, y: 645.2, w: 38.4, z: 689 }, { src: 'stump-c.webp', x: 499.0, y: 642.3, w: 33.8, z: 671 }, { src: 'line.webp', x: 154.9, y: 454.8, w: 244.0, z: 668 }, { src: 'tramp.webp', x: 957.9, y: 667.9, w: 258.0, z: 752 }, { src: 'cab-a.webp', x: 337.7, y: 426.8, w: 39.0, z: 472 }, { src: 'cab-b.webp', x: 301.0, y: 383.7, w: 37.8, z: 472 }, { src: 'cab-c.webp', x: 570.1, y: 348.2, w: 37.8, z: 472 }],
+    seats: [
+      { id: 's0', x: 600, y: 680, z: 737, size: 1, cushion: null },
+      { id: 's1', x: 651, y: 683, z: 737, size: 1, cushion: null },
+      { id: 's2', x: 703, y: 686, z: 737, size: 1, cushion: null },
+      { id: 's3', x: 865, y: 693, z: 748, size: 1, cushion: null },
+      { id: 's4', x: 932, y: 674, z: 748, size: 1, cushion: null },
+      { id: 's5', x: 432, y: 683, z: 712, size: 1, cushion: null },
+      { id: 's6', x: 478, y: 657, z: 697, size: 1, cushion: null },
+      { id: 's7', x: 516, y: 652, z: 679, size: 1, cushion: null },
+      { id: 's8', x: 480, y: 782, z: 782, size: 1, cushion: 0 },
+      { id: 's9', x: 850, y: 800, z: 800, size: 1, cushion: 3 },
+      { id: 's10', x: 130, y: 540, z: 540, size: 1, cushion: 1 },
+      { id: 's11', x: 225, y: 535, z: 535, size: 1, cushion: 2 },
+      { id: 't0', x: 1045, y: 722, z: 760, size: .95, cushion: null, bounce: true, from: [1000, 800] },
+      { id: 't1', x: 1128, y: 722, z: 760, size: .95, cushion: null, bounce: true, from: [1120, 816] },
+      { id: 'm0', x: 1135, y: 330, z: 674, size: .95, cushion: null, from: [1062, 680] },
+      { id: 'm1', x: 1250, y: 334, z: 674, size: .95, cushion: null, from: [1215, 722] },
+      { id: 'g0', x: 357, y: 440, z: 470, size: .8, cushion: null, from: [338, 524] },
+      { id: 'g1', x: 320, y: 397, z: 470, size: .8, cushion: null, from: [320, 520] },
+      { id: 'g2', x: 589, y: 361, z: 470, size: .8, cushion: null, from: [630, 482] }
+    ],
+    zones: [
+      { id: 'c1', name: 'הרמפה', x: 750, y: 560, rx: 190, ry: 76, sign: [750, 482] },
+      { id: 'c2', name: 'הטרמפולינה', x: 1085, y: 768, rx: 135, ry: 62, sign: [1085, 836] },
+      { id: 'c3', name: 'מגדל הטיפוס', x: 1240, y: 742, rx: 62, ry: 46, sign: [1225, 655] },
+      { id: 'stage', name: 'במת הזינוק', x: 190, y: 533, rx: 150, ry: 36, sign: [95, 610] },
+      { id: 'circle', name: 'מעגל הצופים', x: 680, y: 738, rx: 275, ry: 90 }
+    ],
+    spots: [{ kind: 'homes', label: 'מגרש לבית', rect: [590, 412, 165, 42], sign: [672, 436] }],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 300, y: 815, data: { to: ['village', 'glade', 'workshop'] } },
+      { type: 'trails', id: 'trails2', x: 335, y: 628, data: { to: ['stream', 'waterfall', 'caves'], big: .85 } },
+      { type: 'pod', id: 'p1', x: 570, y: 790, data: { set: 3 } },
+      { type: 'pod', id: 'p2', x: 835, y: 470, data: { set: 4 } }
     ]
   },
   hut: {
@@ -393,7 +441,7 @@ export const rooms = {
 };
 // רשת השבילים. מקום נפתח כשיש לו room, כלומר צילום ורשומה למעלה. to: לאן ממשיכים ממנו.
 export const places = {
-  village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'wonder', 'workshop'] },
+  village: { name: 'הכפר', sign: 'אל הכפר', room: 'clearing', to: ['homes', 'stream', 'caves', 'glade', 'park', 'wonder', 'workshop'] },
   homes: { name: 'שביל הבתים', sign: 'אל שביל הבתים' },
   stream: { name: 'הנחל', sign: 'אל הנחל', room: 'stream', to: ['waterfall', 'glade', 'caves', 'village'] },
   waterfall: { name: 'המפל', sign: 'אל המפל', room: 'waterfall', to: ['stream', 'glade', 'village'] },
@@ -402,7 +450,8 @@ export const places = {
   dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
-  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] }
+  workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'park', 'village'] },
+  park: { name: 'לונהפארק האתגר', sign: 'אל הלונהפארק', room: 'park', to: ['village', 'glade', 'workshop'] }
 };
 // מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
 export const outsides = {

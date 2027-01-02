@@ -38,7 +38,7 @@ export function createWorld(view, hooks) {
     for (const f of room.front) { const i = el('img', 'front', layer); i.src = room.dir + f.src; i.alt = ''; i.draggable = false; i.style.cssText = `left:${f.x}px;top:${f.y}px;width:${f.w}px;z-index:${f.z}`; }
     seats = room.seats.map(s => {
       const h = tall(s.z) * s.size, b = el('button', 'seat', layer); b.type = 'button'; if (s.cushion === null) b.classList.add('bare'); else b.innerHTML = thing('c' + s.cushion); b.style.cssText = `left:${s.x}px;top:${s.y}px;width:${(h * .88).toFixed(1)}px;z-index:${s.z}`;
-      b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; sit(s.id); }); const f = room.fire || s; return { ...s, h, b, from: near(s.x + (f.x - s.x) * (s.z - s.y > 3 ? .24 : 0), s.y + (f.y - s.y) * (s.z - s.y > 3 ? .24 : 0) + (s.z - s.y > 3 ? 0 : 6)) }; });
+      b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; sit(s.id); }); const f = room.fire || s; return { ...s, h, b, from: s.from ? near(...s.from) : near(s.x + (f.x - s.x) * (s.z - s.y > 3 ? .24 : 0), s.y + (f.y - s.y) * (s.z - s.y > 3 ? .24 : 0) + (s.z - s.y > 3 ? 0 : 6)) }; });
     for (const z of room.zones) if (z.sign) { const s = el('div', 'sign', layer); s.textContent = z.name; s.classList.add('way'); s.style.cssText = `left:${z.sign[0]}px;top:${z.sign[1]}px;z-index:${Math.round(z.sign[1])}`; s.addEventListener('click', e => { e.stopPropagation(); if (me && !dragged) goTo(z.x, z.y); }); }
     for (const s of room.spots || []) { const b = el('button', 'spot ' + s.kind, layer), [x, y, w, h] = s.rect; b.type = 'button'; b.setAttribute('aria-label', s.label); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; b.addEventListener('click', e => { e.stopPropagation(); if (dragged) return; hooks.spot(s.kind); }); if (s.sign) { const g = el('div', 'sign', layer); g.textContent = s.label; g.style.cssText = `left:${s.sign[0]}px;top:${s.sign[1]}px;z-index:3`; } }
     slots = (room.slots || []).map(([x, y, w, h], i) => { const b = el('button', 'slot', layer); b.type = 'button'; b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--w:${w}px`; b.addEventListener('click', e => { e.stopPropagation(); if (!dragged) hooks.slot(i, b.item || null); }); return b; });
@@ -118,7 +118,7 @@ export function createWorld(view, hooks) {
     for (const b of beings.values()) {
       if (b !== me) { const k = Math.min(1, dt * 9); b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k; }
       const vx = b.x - (b.px ?? b.x), vy = b.y - (b.py ?? b.y); b.px = b.x; b.py = b.y; const s = b === me ? seat : seatAt(b.tx, b.ty);
-      b.e.classList.toggle('walk', !s && Math.abs(vx) + Math.abs(vy) > .3); b.e.classList.toggle('sits', !!s); if (Math.abs(vx) > .4 && !s) b.art.classList.toggle('flip', vx < 0);
+      b.e.classList.toggle('walk', !s && Math.abs(vx) + Math.abs(vy) > .3); b.e.classList.toggle('sits', !!s); b.e.classList.toggle('bounce', !!s?.bounce); if (Math.abs(vx) > .4 && !s) b.art.classList.toggle('flip', vx < 0);
       const h = s ? s.h : tall(b.y); if (Math.abs(h - (b.h || 0)) > .4) { b.h = h; b.e.style.setProperty('--h', h.toFixed(1) + 'px'); }
       b.e.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`; b.e.style.zIndex = s ? s.z + 1 : Math.round(b.y);
     }
