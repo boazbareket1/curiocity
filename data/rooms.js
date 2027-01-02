@@ -395,7 +395,7 @@ export const rooms = {
     fixed: [{ type: 'trails', id: 'trails', x: 1264, y: 806, data: { to: ['village', 'club', 'healing'], big: .78 } }]
   },
   healing: {
-    name: 'מרחב הטיפולים', dir: 'assets/healing/', w: 1500, h: 844, sound: { indoors: .34, village: .06 }, depth: { y0: 280, k: 0.36 }, spawn: [627, 658],
+    name: 'מרחב הטיפולים', private: true, dir: 'assets/healing/', w: 1500, h: 844, sound: { indoors: .34, village: .06 }, depth: { y0: 280, k: 0.36 }, spawn: [627, 658],
     walk: [[[1255, 693], [1209, 655], [539, 603], [429, 620], [405, 646], [405, 716], [242, 830], [1255, 830], [1273, 757]]],
     blocks: [], front: [],
     seats: [
@@ -408,9 +408,10 @@ export const rooms = {
     spots: [{ kind: 'healing', label: 'מטפלים ופגישות', rect: [520, 205, 680, 300], at: .9, left: .24 }],
     fixed: [{ type: 'trails', id: 'trails', x: 1150, y: 800, data: { to: ['village', 'club', 'team'], big: .66 } }]
   },
-  // חדר טיפול: private פירושו שהחדר הוא בית נפרד, ורק המטפל ומי שאישר נכנסים אליו. אין אליו שביל.
+  // חדר טיפול: sealed פירושו שהחדר הוא בית נפרד, ורק המטפל ומי שאישר נכנסים אליו. אין אליו שביל.
+  // private: המפה לא מגלה מי נמצא בחדר
   therapy: {
-    name: 'חדר טיפול', private: true, dir: 'assets/therapy/', w: 1500, h: 844, sound: { indoors: .22 }, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
+    name: 'חדר טיפול', sealed: true, private: true, dir: 'assets/therapy/', w: 1500, h: 844, sound: { indoors: .22 }, depth: { y0: 280, k: 0.36 }, spawn: [873, 658],
     walk: [[[245, 693], [291, 655], [961, 603], [1071, 620], [1095, 646], [1095, 716], [1258, 830], [245, 830], [227, 757]]],
     blocks: [], front: [],
     seats: [
@@ -440,6 +441,7 @@ export const rooms = {
     spots: [
       { kind: 'shelf', label: 'המדף', rect: [87.3, 314.4, 142.7, 384.3], sign: [160, 303] },
       { kind: 'drawer', label: 'המגירה', rect: [1094.7, 503.7, 244.6, 110.6], sign: [1217, 495] },
+      { kind: 'radio', label: 'הרדיו', rect: [1268, 468, 135, 113], sign: [1334, 476] },
       { kind: 'exit', label: 'יציאה לכפר', rect: [1088.9, 244.6, 122.3, 326.1], sign: [1156, 256] }
     ],
     fixed: []
@@ -464,6 +466,7 @@ export const rooms = {
     spots: [
       { kind: 'shelf', label: 'המדף', rect: [84.4, 454.2, 221.3, 291.1], sign: [192, 451] },
       { kind: 'drawer', label: 'המגירה', rect: [1158.8, 541.5, 192.2, 87.3], sign: [1246, 533] },
+      { kind: 'radio', label: 'הרדיו', rect: [1317, 491, 135, 113], sign: [1384, 499] },
       { kind: 'exit', label: 'יציאה לכפר', rect: [305.7, 506.6, 200.9, 99.0], sign: [402, 524] }
     ],
     fixed: []
@@ -481,9 +484,9 @@ export const places = {
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
   workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] },
-  club: { name: 'מועדון המפגשים', sign: 'אל המועדון', room: 'club', to: ['team', 'healing', 'village'] },
-  team: { name: 'חדר ישיבות', sign: 'אל חדר הישיבות', room: 'team', to: ['club', 'healing', 'village'] },
-  healing: { name: 'מרחב הטיפולים', sign: 'אל מרחב הטיפולים', room: 'healing', to: ['club', 'team', 'village'] }
+  club: { name: 'מועדון המפגשים', sign: 'אל המועדון', room: 'club', about: 'ערב, שרשראות אור ומפגשים עם חברים.', to: ['team', 'healing', 'village'] },
+  team: { name: 'חדר ישיבות', sign: 'אל חדר הישיבות', room: 'team', about: 'כאן צוות הכפר קובע סדר יום ומחליט יחד.', to: ['club', 'healing', 'village'] },
+  healing: { name: 'מרחב הטיפולים', sign: 'אל מרחב הטיפולים', room: 'healing', about: 'כאן מכירים מטפלים וקובעים פגישה.', to: ['club', 'team', 'village'] }
 };
 // מראה הבית מבחוץ, והפנים שמוצע לו כברירת מחדל
 export const outsides = {

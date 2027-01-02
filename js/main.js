@@ -2,7 +2,7 @@ import { rooms, START } from '../data/rooms.js';
 import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
-import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createBoards } from './boards.js'; import { createHealing } from './healing.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js';
+import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createBoards } from './boards.js'; import { createHealing } from './healing.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createRadio } from './radio.js';
 const $ = id => document.getElementById(id), rand = k => { const a = crypto.getRandomValues(new Uint8Array(k)); return Array.from(a, v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
@@ -22,9 +22,13 @@ $('prev').onclick = () => { me.look = (me.look + LOOKS - 1) % LOOKS; drawMe(); }
 
 /* ---------- מצב ---------- */
 let net, info, self = null, others = {}, bots = {}, moving = false, moveT = 0, pend = null, live = false;
-const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), tap: (o, b, e, walk) => objectTypes[o.type].tap?.(o, app, b, e, walk), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), soon: to => app.warm(to), spot: (k, s) => k === 'door' ? app.teleport(s.to) : k === 'board' ? boards.open(s.board) : k === 'healing' ? healing.open() : k === 'back' ? back() : homes.spot(k), slot: (i, it) => homes.slot(i, it) });
+const world = createWorld($('view'), { moved, zone: zoneChanged, open: (o, b) => objectTypes[o.type].open(o, app, b), tap: (o, b, e, walk) => objectTypes[o.type].tap?.(o, app, b, e, walk), busy: () => toast('המקום הזה תפוס. יש כריות פנויות לידו.'), soon: to => app.warm(to), spot: (k, s) => k === 'door' ? app.teleport(s.to) : k === 'board' ? boards.open(s.board) : k === 'healing' ? healing.open() : k === 'back' ? back() : k === 'radio' ? radio.open() : homes.spot(k), slot: (i, it) => homes.slot(i, it) });
 const voice = createVoice({ send: (id, sid, m) => net.signal(id, sid, m), onTalk: t => patch({ talk: t }), onState: people });
 const ambience = createAmbience(() => voice.audio()), travel = createTravel($('veil'), () => voice.audio(), () => ambience.off ? 0 : ambience.vol('village'));
+// כשהרדיו מנגן, צליל הרקע של הבית מפנה לו מקום
+const backdrop = id => ambience.play(rooms[id].home && radio.on ? {} : rooms[id].sound);
+const radio = createRadio({ sound: () => voice.audio(), sheet: o => sheet(o), changed: r => { const b = $('radio'); b.setAttribute('aria-pressed', r.on); document.querySelector('.spot.radio')?.classList.toggle('on', r.on); if (self && !moving && rooms[world.roomId]?.home) backdrop(world.roomId); } });
+$('radio').innerHTML = icons.radio; $('radio').onclick = () => radio.open();
 function soundUI() { $('sound').innerHTML = ambience.off ? icons.soundOff : icons.sound; $('sound').setAttribute('aria-pressed', !ambience.off); }
 $('sound').onclick = () => {
   const body = document.createElement('div'); body.className = 'mixer';
@@ -36,7 +40,7 @@ function patch(p) { if (!self) return; Object.assign(self, p); net.update(p); wo
 const all = () => ({ ...bots, ...others });
 function moved(x, y) { self.x = Math.round(x); self.y = Math.round(y); voice.route(all()); pend = { x: self.x, y: self.y }; flush(); }
 function flush() { const t = Date.now(); if (!pend || !self) return; if (t - moveT < 125) { clearTimeout(flush.t); flush.t = setTimeout(flush, 130); return; } moveT = t; net.update(pend); pend = null; }
-function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z || !!rooms[world.roomId].home; const spot = z && rooms[world.roomId].zones.find(q => q.id === z); if (spot?.quiet) $('zone').textContent = rooms[world.roomId].private ? 'חדר פרטי. רק שניכם נכנסים לכאן' : 'כאן כולם נשמעים שווה'; else if (spot?.table) $('zone').textContent = spot.name + (z === 'circle' ? '. כולם כאן נשמעים שווה' : '. רק מי שסביבו שומע אתכם'); else if (z) $('zone').textContent = z === 'stage' ? 'אתם על הבמה. כל המקום שומע אתכם' : z === 'circle' ? 'מעגל השיח. כולם כאן נשמעים שווה' : 'מקום ללחישה. רק מי שכאן שומע אתכם'; }
+function zoneChanged(z) { patch({ zone: z }); $('zone').hidden = !z || !!rooms[world.roomId].home; const spot = z && rooms[world.roomId].zones.find(q => q.id === z); if (spot?.quiet) $('zone').textContent = rooms[world.roomId].sealed ? 'חדר פרטי. רק שניכם נכנסים לכאן' : 'כאן כולם נשמעים שווה'; else if (spot?.table) $('zone').textContent = spot.name + (z === 'circle' ? '. כולם כאן נשמעים שווה' : '. רק מי שסביבו שומע אתכם'); else if (z) $('zone').textContent = z === 'stage' ? 'אתם על הבמה. כל המקום שומע אתכם' : z === 'circle' ? 'מעגל השיח. כולם כאן נשמעים שווה' : 'מקום ללחישה. רק מי שכאן שומע אתכם'; }
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 4200); }
 
 $('enter').onsubmit = async e => {
@@ -50,30 +54,30 @@ $('enter').onsubmit = async e => {
   } catch (x) { const shut = shutWhy(x); if (!shut) console.error(x); $('veil').hidden = true; $('veil').classList.remove('shut'); $('gate').hidden = false; $('game').hidden = true; net?.close?.().catch(() => {}); net = null; $('err').textContent = shut || 'לא הצלחנו לנחות. בדקו את החיבור ונסו שוב.'; if (shut) { house = null; try { const u = new URL(location.href); u.searchParams.delete('h'); u.searchParams.delete('i'); history.replaceState(null, '', u); } catch {} } }
   $('go').disabled = false; $('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש';
 };
-const scene = () => rooms[info?.meta?.scene]?.home || rooms[info?.meta?.scene]?.private ? info.meta.scene : START;
+const scene = () => rooms[info?.meta?.scene]?.home || rooms[info?.meta?.scene]?.sealed ? info.meta.scene : START;
 const title = () => { $('room').textContent = info?.meta?.name || rooms[world.roomId].name; };
 const soon = r => r && Promise.race([travel.warm(r.dir + 'scene.webp'), new Promise(k => setTimeout(k, 6000))]);
 async function land(id) {
   const r = rooms[id], x = r.spawn[0] + Math.round(Math.random() * 180 - 90), y = r.spawn[1] + Math.round(Math.random() * 30 - 10);
   self = { name: me.name, look: me.look, skin: me.skin, x, y, sid: rand(8), mic: voice.on, talk: false, zone: '' };
-  world.load(id); ambience.play(r.sound); $('sound').hidden = !r.sound; world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home && !r.private) mem.set('village', house); if (!info.meta) healing.watch(); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await Promise.all([net.enter(id, self), soon(r), world.shown()]); refresh();
+  world.load(id); radio.enter(!!r.home); backdrop(id); $('sound').hidden = !r.sound; $('radio').hidden = !r.home; world.being(net.uid, self, true); world.fit(); title(); homes.paint(); if (!r.home && !r.sealed) mem.set('village', house); if (!info.meta) healing.watch(); $('zone').hidden = true; others = {}; bots = online ? {} : demoBots(id); await Promise.all([net.enter(id, self), soon(r), world.shown()]); refresh();
 }
 function refresh() { if (!self) return; const a = all(); world.syncBeings(a); voice.sync({ ...self, id: net.uid, get x() { return self.x; }, get y() { return self.y; }, get zone() { return self.zone; } }, a); $('count').textContent = Object.keys(a).length + 1; people(); }
 setInterval(() => { if (self && !$('game').hidden) refresh(); }, 5000);
 async function teleport(to) {
-  if (moving) return; moving = true; ambience.play(rooms[to].sound); voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
+  if (moving) return; moving = true; radio.enter(false); ambience.play(rooms[to].sound); voice.closeAll(); const off = net.leave().catch(() => {}); // הניתוק והתמונה נטענים בזמן שהעלים נסגרים
   await Promise.all([travel.shut(), soon(rooms[to]), off]);
   try { await land(to); } catch (e) { console.error(e); toast('השיגור נכשל. נסו שוב.'); }
   await travel.open(info.meta); moving = false;
 }
 async function go(h, to) { // מעבר לבית אחר, או חזרה אל מקום מסוים בכפר (to)
-  if (moving) return; moving = true; closeSheet(); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
+  if (moving) return; moving = true; closeSheet(); radio.enter(false); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
   const move = async (k, at) => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); boards.reset(); healing.reset(); info = await net.open(k); await land(rooms[at] && !info.meta ? at : scene()); live = true; };
   try { await move(h, to); } catch (e) { if (!shutWhy(e)) console.error(e); toast(shutWhy(e) || 'לא הצלחנו להגיע לשם. נסו שוב.'); try { await move(from); } catch (x) { console.error(x); } }
   try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {}
   await travel.open(info?.meta); moving = false;
 }
-async function out(msg) { ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); boards.reset(); healing.reset(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
+async function out(msg) { radio.enter(false); ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); boards.reset(); healing.reset(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
 
 /* ---------- דמויות הדגמה, רק כשאין שרת ---------- */
 function demoBots(id) {
@@ -104,7 +108,7 @@ const app = { warm: id => { if (rooms[id] && !navigator.connection?.saveData) tr
 /* ---------- סרגל הפעולות ---------- */
 function micUI() { const b = $('mic'); b.innerHTML = voice.on ? icons.mic : icons.micOff; b.append(Object.assign(document.createElement('span'), { textContent: voice.on ? 'פתוח' : 'מושתק' })); b.setAttribute('aria-pressed', voice.on); b.setAttribute('aria-label', voice.on ? 'להשתיק את המיקרופון' : 'לפתוח את המיקרופון'); }
 micUI();
-$('mic').onclick = async () => { try { await voice.setMic(!voice.on); patch({ mic: voice.on }); micUI(); ambience.duck(voice.on); } catch (e) { toast(e.name === 'NotAllowedError' && online ? 'המיקרופון חסום. אשרו אותו בהגדרות האתר בדפדפן.' : online ? 'לא נמצא מיקרופון זמין.' : 'המיקרופון יעבוד באתר עצמו, לא בהדגמה.'); } };
+$('mic').onclick = async () => { try { await voice.setMic(!voice.on); patch({ mic: voice.on }); micUI(); ambience.duck(voice.on); radio.duck(voice.on); } catch (e) { toast(e.name === 'NotAllowedError' && online ? 'המיקרופון חסום. אשרו אותו בהגדרות האתר בדפדפן.' : online ? 'לא נמצא מיקרופון זמין.' : 'המיקרופון יעבוד באתר עצמו, לא בהדגמה.'); } };
 // תמונה לטופס: בחירה מהגלריה, כפתור הדבקה, או Ctrl+V בכל מקום בטופס
 function picture(f, input, current, say) {
   let file = null; const box = document.createElement('div'), im = new Image(), b = document.createElement('button'), x = document.createElement('button'); box.className = 'pasted'; im.alt = 'התמונה שתופיע במסגרת'; b.type = x.type = 'button'; b.textContent = 'להדביק צילום מסך שהעתקתי'; x.textContent = 'להסיר את התמונה';
@@ -139,12 +143,12 @@ function revoke() {
 const reopen = () => sheet({ title: 'הקישור מבוטל', text: `רק אתם יכולים להיכנס. אם תפתחו אותו שוב, גם מי שקיבל את הקישור ${spotName()} בעבר יוכל להיכנס.`, actions: [{ label: 'לפתוח את הקישור שוב', main: true, run: () => setClosed(false) }] });
 const mine = () => info.owner === net.uid ? revoke : null;
 $('invite').onclick = () => {
-  if (rooms[world.roomId].private) return toast('חדר טיפול פתוח רק לשניכם. אי אפשר להזמין אליו אחרים.');
+  if (rooms[world.roomId].sealed) return toast('חדר טיפול פתוח רק לשניכם. אי אפשר להזמין אליו אחרים.');
   if (info.closed) return reopen(); if (!online) return toast('זו הדגמה. קישורי הזמנה יעבדו באתר עצמו.'); const m = info.meta;
   shareSheet(app, m ? { title: 'להזמין לבית', card: m.name, text: `בואו לבקר ב${/^ה/.test(m.name) ? m.name.slice(1) : m.name} ב־Curiocity:`, url: linkTo(house), src: `assets/outside/${m.out || m.scene}.webp`, revoke: mine(), note: 'מי שמקבל את הקישור רואה את הקיר ואת המדף. המגירה נשארת פרטית.' }
     : { title: 'להזמין לכפר', card: 'יושבים סביב האש', text: 'בואו לשבת איתי סביב האש ב־Curiocity:', url: linkTo(house), src: 'assets/clearing/scene.webp', revoke: mine(), note: 'מי שמקבל את הקישור יכול להיכנס לכפר הזה.' });
 };
-$('leave').onclick = () => rooms[world.roomId]?.home ? homes.spot('exit') : rooms[world.roomId]?.private ? back() : out(); // מהבית יוצאים לכל מקום בכפר
+$('leave').onclick = () => rooms[world.roomId]?.home ? homes.spot('exit') : rooms[world.roomId]?.sealed ? back() : out(); // מהבית יוצאים לכל מקום בכפר
 const place = (type, data) => net.addObject({ id: 'o' + rand(12), type, ...spot(), data, by: net.uid, byName: self.name, t: Date.now() });
 const homes = createHomes({ out: () => out(), net: () => net, info: () => info, house: () => house, name: () => me.name, inHome: () => !!rooms[world.roomId]?.home, village: () => mem.get('village'), world, sheet, closeSheet, form, toast, go, rand, place, wanted: new URLSearchParams(location.search).get('i'), share: o => info.closed ? reopen() : online ? shareSheet(app, { ...o, url: linkTo(house, o.item) }) : toast('זו הדגמה. שיתוף יעבוד באתר עצמו.') });
 const back = () => go(mem.get('village') || rand(20), 'healing'); // מחדר הטיפול חוזרים למרחב הטיפולים
@@ -164,4 +168,4 @@ async function people() {
   }
   const ul = $('plist'); if (!ul) return; if (!rows.length) { const li = document.createElement('li'); li.textContent = 'רק אתם כאן. שלחו הזמנה לחברים.'; rows.push(li); } ul.replaceChildren(...rows);
 }
-window.__curio = { world, voice, ambience, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, healing, go };
+window.__curio = { world, voice, ambience, radio, get self() { return self; }, get net() { return net; }, get house() { return house; }, app, homes, healing, go };
