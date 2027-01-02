@@ -7,9 +7,12 @@ async function postcard(src, title) {
   const g = x.createLinearGradient(0, H - B, 0, H); g.addColorStop(0, '#6d4227'); g.addColorStop(1, '#4a2a17'); x.fillStyle = g; x.fillRect(0, H - B, W, B);
   x.fillStyle = '#f6e3b8'; x.textAlign = 'center'; x.direction = 'rtl'; let s = 76; do x.font = `400 ${s}px Suez, serif`; while (x.measureText(title).width > W - 100 && (s -= 4) > 30); x.fillText(title, W / 2, H - 125); x.direction = 'ltr'; x.font = '400 42px Suez, serif'; x.globalAlpha = .8; x.fillText('Curiocity', W / 2, H - 48); return c;
 }
+// בטלפון ובטאבלט wa.me פותח את האפליקציה. במחשב הולכים ישר לוואטסאפ ווב, בלי דף הביניים.
+const handheld = () => navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const waLink = msg => (handheld() ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(msg);
 export async function shareSheet(ctx, { title, card, text, url, src, note, revoke }) {
   const body = el('div'), box = el('div', { className: 'postcard' }); body.append(box); if (note) body.append(el('p', { className: 'note-line', textContent: note }));
-  const msg = `${text}\n${url}`, wa = el('a', { className: 'main', textContent: 'לשלוח בוואטסאפ', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }), acts = el('div', { className: 'acts' }, wa); body.append(acts); let file = null;
+  const msg = `${text}\n${url}`, wa = el('a', { className: 'main', textContent: 'לשלוח בוואטסאפ', href: waLink(msg), target: '_blank', rel: 'noopener' }), acts = el('div', { className: 'acts' }, wa); body.append(acts); let file = null;
   const add = (label, run) => { const b = el('button', { type: 'button', textContent: label, onclick: run }); acts.append(b); return b; };
   if (navigator.share) add('לשתף עם הגלויה', async () => { try { await navigator.share(file && navigator.canShare?.({ files: [file] }) ? { files: [file], text: msg } : { title, text, url }); } catch (e) { if (e.name !== 'AbortError') ctx.toast('השיתוף לא נפתח. אפשר להעתיק את הקישור.'); } });
   add('להעתיק קישור', async () => { try { await navigator.clipboard.writeText(url); ctx.toast('הקישור הועתק.'); } catch { body.append(el('p', { className: 'big', textContent: url, dir: 'ltr' })); } });

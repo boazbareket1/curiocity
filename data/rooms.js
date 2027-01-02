@@ -363,7 +363,7 @@ export const rooms = {
     spots: [
       { kind: 'shelf', label: 'המדף', rect: [87.3, 314.4, 142.7, 384.3], sign: [160, 303] },
       { kind: 'drawer', label: 'המגירה', rect: [1094.7, 503.7, 244.6, 110.6], sign: [1217, 495] },
-      { kind: 'exit', label: 'חזרה לכפר', rect: [1088.9, 244.6, 122.3, 326.1], sign: [1156, 256] }
+      { kind: 'exit', label: 'יציאה לכפר', rect: [1088.9, 244.6, 122.3, 326.1], sign: [1156, 256] }
     ],
     fixed: []
   },
@@ -387,7 +387,7 @@ export const rooms = {
     spots: [
       { kind: 'shelf', label: 'המדף', rect: [84.4, 454.2, 221.3, 291.1], sign: [192, 451] },
       { kind: 'drawer', label: 'המגירה', rect: [1158.8, 541.5, 192.2, 87.3], sign: [1246, 533] },
-      { kind: 'exit', label: 'חזרה לכפר', rect: [305.7, 506.6, 200.9, 99.0], sign: [402, 524] }
+      { kind: 'exit', label: 'יציאה לכפר', rect: [305.7, 506.6, 200.9, 99.0], sign: [402, 524] }
     ],
     fixed: []
   }
