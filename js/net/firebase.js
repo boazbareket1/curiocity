@@ -45,6 +45,9 @@ export default async function (config) {
     async profile() { return (await D.get(top('users/' + uid))).val() || {}; },
     async createHome(h, meta) { await D.set(top(`houses/${h}/owner`), uid); await D.set(top(`houses/${h}/meta`), meta); await D.set(top('users/' + uid), { home: h }); },
     async homeMeta(h) { return (await D.get(top(`houses/${h}/meta`))).val(); },
+    // מה שרואים לפני הכניסה לבית, ובקשות שמחכות בבית שלי
+    async preview(h) { const g = p => D.get(top(`houses/${h}/${p}`)).then(v => v.val(), () => null), [owner, closed, meta] = await Promise.all(['owner', 'closed', 'meta'].map(g)); if (!meta) return { meta }; const [card, ok] = await Promise.all([g('items/shared/card'), g('healing/ok')]); return { meta, card, closed: closed === true, mine: owner === uid, meets: !!ok?.[owner] }; },
+    async waiting(h, since) { try { return Object.values((await D.get(top(`houses/${h}/healing/talks/${uid}`))).val() || {}).some(t => t.ask && !t.answer && t.ask.t > since); } catch { return false; } },
     setMeta: (h, meta) => D.set(top(`houses/${h}/meta`), meta),
     listHome: (village, entry) => D.set(top(`houses/${village}/homes/${uid}`), entry),
     async peek(h) { return Object.values((await D.get(top(`houses/${h}/items/shared`))).val() || {}); },
@@ -65,7 +68,7 @@ export default async function (config) {
     async dropCard(id = uid) { await D.remove(at('healing/ok/' + id)); await D.remove(at('healing/cards/' + id)); },
     async askHealer(h, o) { await D.set(at(`healing/talks/${h}/${uid}/ask`), o); await D.set(at(`healing/links/${uid}/${h}`), true); },
     answerTalk: (who, o) => D.set(at(`healing/talks/${uid}/${who}/answer`), o), dropTalk: (h, who) => D.remove(at(`healing/talks/${h}/${who}`)),
-    async privateRoom(h, who) { const p = k => top(`houses/${h}/${k}`); await D.set(p('owner'), uid); await D.set(p('private'), true); await D.set(p('members/' + who), true); await D.set(p('meta'), { scene: 'therapy', name: 'חדר טיפול' }); },
+    async privateRoom(h, who, name = 'חדר טיפול') { const p = k => top(`houses/${h}/${k}`); await D.set(p('owner'), uid); await D.set(p('private'), true); await D.set(p('members/' + who), true); await D.set(p('meta'), { scene: 'therapy', name }); },
     async letIn(h, who, v) { await D.set(top(`houses/${h}/members/${who}`), v || null); if (!v) await D.remove(top(`houses/${h}/presence/therapy/${who}`)); },
     // לוח המודעות: המודעות שייכות לכפר, וההצעות נשמרות בתיבה אחת לכל הכפרים
     watchBoard: (f, no) => D.onValue(at('board'), v => f(v.val() || {}), no),
