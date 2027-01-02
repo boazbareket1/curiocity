@@ -1,12 +1,12 @@
 // רשת מקומית: לשוניות באותו דפדפן רואות זו את זו. בלי שרת.
 export default async function () {
   const uid = (() => { const k = 'curio-uid'; try { let v = sessionStorage.getItem(k); if (!v) sessionStorage.setItem(k, v = 'u' + Math.random().toString(36).slice(2, 10)); return v; } catch { return 'u' + Math.random().toString(36).slice(2, 10); } })();
-  let boardCb = null, ch = null, house, room, state, peers = {}, seen = {}, cb = {}, mem = {}, beat, meta;
+  let boardCb = null, lastHidden, watch = new Map(), ch = null, house, room, state, peers = {}, seen = {}, cb = {}, mem = {}, beat, meta;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) ?? mem[k]; } catch { return mem[k]; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const post = m => { try { ch?.postMessage({ ...m, from: uid }); } catch {} };
   const key = () => `curio-${house}-${room}`, objs = () => Object.values(store.get(key()) || {});
   const H = h => store.get('curio-house-' + h) || {}, put = (h, f) => { const d = H(h); f(d); store.set('curio-house-' + h, d); if (h === house) { push(); post({ k: 'sync' }); } };
-  function push() { const d = H(house); boardCb?.(d.board || {}); cb.closed?.(!!d.closed); cb.meta?.(d.meta || null); cb.homes?.(d.homes || {}); cb.items?.('shared', Object.values(d.shared || {})); cb.items?.('private', store.get('curio-own-' + house) === uid ? Object.values(d.private || {}) : []); }
+  function push() { const d = H(house), no = JSON.stringify(d.faceless || {}); if (no !== lastHidden) { lastHidden = no; store.get('curio-own-' + house) === uid ? cb.faceless?.(false, d.faceless || {}) : cb.faceless?.(!!d.faceless?.[uid]); } for (const [f, id] of watch) f(d.faces?.[id] || null); boardCb?.(d.board || {}); cb.closed?.(!!d.closed); cb.meta?.(d.meta || null); cb.homes?.(d.homes || {}); cb.items?.('shared', Object.values(d.shared || {})); cb.items?.('private', store.get('curio-own-' + house) === uid ? Object.values(d.private || {}) : []); }
   const tell = () => cb.peers?.({ ...peers }), here = () => post({ k: 'here', room, state });
   function got({ data: m }) {
     if (m.k === 'here') { if (m.room !== room) { if (peers[m.from]) { delete peers[m.from]; tell(); } return; } const fresh = !peers[m.from]; peers[m.from] = m.state; seen[m.from] = Date.now(); if (fresh) here(); tell(); }
@@ -18,15 +18,18 @@ export default async function () {
   }
   return {
     uid,
-    async open(h) { house = h; try { ch = new BroadcastChannel('curio-' + h); ch.onmessage = got; } catch {} const own = store.get('curio-own-' + h) || uid; if (H(h).closed && own !== uid) { ch?.close(); ch = null; throw Object.assign(Error('closed'), { code: 'closed' }); } store.set('curio-own-' + h, own); beat = setInterval(() => { if (room) here(); const t = Date.now(); let gone = 0; for (const id in peers) if (t - seen[id] > 6000) { delete peers[id]; gone = 1; } if (gone) tell(); }, 2000); addEventListener('pagehide', () => post({ k: 'bye' })); meta = H(h).meta || null; cb.meta?.(meta); setTimeout(push); return { owner: own, meta, closed: !!H(h).closed }; },
+    async open(h) { house = h; lastHidden = null; try { ch = new BroadcastChannel('curio-' + h); ch.onmessage = got; } catch {} const own = store.get('curio-own-' + h) || uid; if (H(h).closed && own !== uid) { ch?.close(); ch = null; throw Object.assign(Error('closed'), { code: 'closed' }); } store.set('curio-own-' + h, own); beat = setInterval(() => { if (room) here(); const t = Date.now(); let gone = 0; for (const id in peers) if (t - seen[id] > 6000) { delete peers[id]; gone = 1; } if (gone) tell(); }, 2000); addEventListener('pagehide', () => post({ k: 'bye' })); meta = H(h).meta || null; cb.meta?.(meta); setTimeout(push); return { owner: own, meta, closed: !!H(h).closed }; },
     on(o) { cb = o; },
     async enter(r, s) { room = r; state = s; peers = {}; here(); tell(); cb.objects?.(objs()); },
     update(p) { Object.assign(state, p); here(); },
     async leave() { post({ k: 'bye' }); room = null; peers = {}; },
-    async close() { await this.leave(); clearInterval(beat); ch?.close(); ch = null; },
+    async close() { await this.leave(); await this.setFace(null); clearInterval(beat); ch?.close(); ch = null; },
     async addObject(o) { const all = store.get(key()) || {}; all[o.id] = o; store.set(key(), all); post({ k: 'obj', room, id: o.id, o }); cb.objects?.(objs()); },
     async removeObject(id) { const all = store.get(key()) || {}; delete all[id]; store.set(key(), all); post({ k: 'obj', room, id }); cb.objects?.(objs()); },
     signal(to, toSid, msg) { post({ k: 'sig', to, toSid, sid: state?.sid, msg }); },
+    async setFace(img) { if ((H(house).faces?.[uid] || null) !== img) put(house, d => { d.faces ||= {}; if (img) d.faces[uid] = img; else delete d.faces[uid]; }); },
+    watchFace(id, f) { const g = v => f(v); watch.set(g, id); setTimeout(() => watch.has(g) && g(H(house).faces?.[id] || null)); return () => watch.delete(g); },
+    async hideFace(id, v) { put(house, d => { d.faceless ||= {}; if (v) { d.faceless[id] = true; delete d.faces?.[id]; } else delete d.faceless[id]; }); },
     ready: true,
     async profile() { return store.get('curio-user-' + uid) || {}; },
     async createHome(h, m) { store.set('curio-own-' + h, uid); put(h, d => { d.meta = m; }); store.set('curio-user-' + uid, { home: h }); },

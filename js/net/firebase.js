@@ -6,7 +6,7 @@ export default async function (config) {
   const app = A.initializeApp(config), auth = U.getAuth(app), db = D.getDatabase(app);
   if (window.CURIOCITY_EMULATOR) window.CURIOCITY_EMULATOR(U, D, auth, db);
   await auth.authStateReady(); if (!auth.currentUser) await U.signInAnonymously(auth);
-  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false, canClose = false, landed = false; // landed: הרשומה המלאה כבר נשלחה, ומותר לעדכן חלק ממנה
+  const uid = auth.currentUser.uid; let root, room, mine, state, cb = {}, offs = [], houseOffs = [], ready = false, canClose = false, face = null, landed = false; // landed: הרשומה המלאה כבר נשלחה, ומותר לעדכן חלק ממנה
  
   const top = p => D.ref(db, `worlds/${env}/${p}`), at = p => D.ref(db, `${root}/${p}`), report = e => cb.error?.(e);
   return {
@@ -20,10 +20,11 @@ export default async function (config) {
       let meta = null; ready = true; try { meta = (await D.get(at('meta'))).val(); } catch { ready = false; } // הכללים בשרת עוד לא עודכנו לבתים
       await D.remove(at('signal/' + uid)); const list = v => Object.values(v.val() || {}), quiet = () => {};
       if (ready) { houseOffs.push(D.onValue(at('meta'), v => cb.meta?.(v.val()), quiet)); if (meta) { houseOffs.push(D.onValue(at('items/shared'), v => cb.items?.('shared', list(v)), quiet)); if (owner === uid) houseOffs.push(D.onValue(at('items/private'), v => cb.items?.('private', list(v)), quiet)); } else houseOffs.push(D.onValue(at('homes'), v => cb.homes?.(v.val() || {}), quiet)); }
+      houseOffs.push(owner === uid ? D.onValue(at('faceless'), v => cb.faceless?.(false, v.val() || {}), () => cb.faceless?.(false)) : D.onValue(at('faceless/' + uid), v => cb.faceless?.(v.val() === true), () => cb.faceless?.(false)));
       houseOffs.push(
         D.onValue(at('banned/' + uid), s => s.exists() && cb.kicked?.()),
         D.onChildAdded(at('signal/' + uid), s => { const v = s.val(); cb.signal?.(v.from, v.sid, v.toSid, JSON.parse(v.msg)); D.remove(s.ref); }),
-        D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && landed) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } } }));
+        D.onValue(D.ref(db, '.info/connected'), async s => { cb.link?.(s.val()); if (s.val() && mine && landed) { try { await D.onDisconnect(mine).remove(); await D.set(mine, state); } catch (e) { report(e); } if (face) this.setFace(face).catch(() => {}); } }));
       return { owner, meta, closed };
     },
     on(o) { cb = o; },
@@ -35,10 +36,14 @@ export default async function (config) {
     },
     update(p) { if (!mine) return; Object.assign(state, p); if (landed) D.update(mine, p).catch(report); },
     async leave() { offs.splice(0).forEach(f => f()); const m = mine; mine = null; landed = false; if (m) { await D.remove(m).catch(() => {}); D.onDisconnect(m).cancel(); } },
-    async close() { await this.leave(); houseOffs.splice(0).forEach(f => f()); },
+    async close() { await this.leave(); if (face) { face = null; const f = at('faces/' + uid); await D.remove(f).catch(() => {}); D.onDisconnect(f).cancel().catch(() => {}); } houseOffs.splice(0).forEach(f => f()); },
     addObject: o => D.set(at(`objects/${room}/${o.id}`), o),
     removeObject: id => D.remove(at(`objects/${room}/${id}`)),
     signal(to, toSid, msg) { D.push(at('signal/' + to), { from: uid, sid: state.sid, toSid, msg: JSON.stringify(msg) }).catch(report); },
+    /* תמונת הראש: נמחקת מהשרת ביציאה ובניתוק */
+    async setFace(img) { const f = at('faces/' + uid), had = face; face = img; if (img) { try { await D.onDisconnect(f).remove(); await D.set(f, img); } catch (e) { face = null; throw e; } } else if (had) await D.remove(f); },
+    watchFace: (id, f) => D.onValue(at('faces/' + id), v => f(v.val()), () => {}),
+    async hideFace(id, v) { await D.set(at('faceless/' + id), v ? true : null); if (v) await D.remove(at('faces/' + id)); },
     /* בתים ותכנים */
     get ready() { return ready; },
     async profile() { return (await D.get(top('users/' + uid))).val() || {}; },

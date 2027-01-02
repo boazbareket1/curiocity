@@ -73,7 +73,7 @@ export function createWorld(view, hooks) {
   function being(id, d, mine) {
     let b = beings.get(id);
     if (!b) { const e = el('div', 'being' + (mine ? ' me' : ''), layer); el('i', 'shade', e); el('i', 'ripple', e); el('i', 'ripple two', e); const art = el('div', 'art', e), tag = el('span', 'tag', e), say = el('span', 'say', e); b = { id, e, art, tag, say, x: d.x, y: d.y, tx: d.x, ty: d.y }; beings.set(id, b); if (mine) me = b; }
-    if (b.look !== d.look + ':' + d.skin) { b.look = d.look + ':' + d.skin; b.art.innerHTML = beingHTML(d.look, d.skin); }
+    const face = hooks.face?.(id, mine) || ''; if (b.look !== d.look + ':' + d.skin || b.face !== face) { b.look = d.look + ':' + d.skin; b.face = face; b.art.innerHTML = beingHTML(d.look, d.skin, face); }
     b.tag.textContent = d.name; b.e.classList.toggle('talk', !!d.talk);
     if (d.say?.t && d.say.t !== b.sayT) { b.sayT = d.say.t; b.say.textContent = d.say.text; b.say.classList.add('on'); clearTimeout(b.sayC); b.sayC = setTimeout(() => b.say.classList.remove('on'), 4000 + d.say.text.length * 70); }
     if (d.act?.t && d.act.t !== b.actT) { b.actT = d.act.t; b.art.dataset.act = ''; void b.art.offsetWidth; b.art.dataset.act = d.act.k; }

@@ -1,7 +1,13 @@
 // התמונות של הדמויות והחפצים, והסמלים. הדמויות פוסלו ב-Blender (הקוד ב-tools/sculpt.py).
 export const LOOKS = 6;
 export const skins = ['#c58a17', '#b5431c', '#1f7a69', '#b44258', '#4c4f9a', '#cfc4a0'];
-export const beingHTML = (look = 0, skin = 0) => `<img class="body" src="assets/beings/${Math.abs(look | 0) % LOOKS}${Math.abs(skin | 0) % skins.length}.webp" alt="" draggable="false">`;
+// ראש מתמונה: לכל דמות מרכז ורדיוס של הראש, גובה החיתוך של הגוף והכתר, וכמה הכתר עולה. הכול בפיקסלים של הציור, 330 על 420
+const HEADS = [[196, 73, 157, -30], [184, 70, 134, -17], [222, 75, 190, -39], [202, 72, 189, -36], [184, 70, 138, -20], [222, 75, 189, -37]];
+export const beingHTML = (look = 0, skin = 0, face = '') => {
+  const l = Math.abs(look | 0) % LOOKS, k = Math.abs(skin | 0) % skins.length, img = (c, s = '') => `<img class="${c}" src="assets/beings/${l}${k}.webp" style="${s}" alt="" draggable="false">`; if (!face) return img('body');
+  const [y, r, cut, up] = HEADS[l], pc = (v, n) => (v / n * 100).toFixed(2) + '%';
+  return `<span class="fig">${img('trunk', `clip-path:inset(${pc(y, 420)} 0 0)`)}<span class="face" style="left:${pc(165 - r, 330)};top:${pc(y - r, 420)};width:${pc(r * 2, 330)};--rim:${skins[k]}"><img src="${face}" alt="" draggable="false"></span>${img('crown', `clip-path:inset(0 0 ${pc(420 - cut, 420)});top:${pc(up, 420)}`)}</span>`;
+};
 export const thing = n => `<img src="assets/things/${n}.webp" alt="" draggable="false">`;
 /* ---------- סמלים: קו אחיד 2, קצה עגול ---------- */
 const ic = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

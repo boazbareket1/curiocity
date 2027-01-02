@@ -83,6 +83,21 @@
                 }
               }
             },
+            "faces": {
+              "$uid": {
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || (root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && !root.child('worlds/' + $env + '/houses/' + $h + '/faceless/' + auth.uid).exists()))) || (!newData.exists() && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                ".validate": "newData.isString() && newData.val().length <= 30000 && newData.val().matches(/^data:image\\/(webp|jpeg);base64,[A-Za-z0-9+\\/=]+$/)"
+              }
+            },
+            "faceless": {
+              ".read": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                ".write": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
+                ".validate": "newData.isBoolean()"
+              }
+            },
             "objects": {
               "$room": {
                 ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
