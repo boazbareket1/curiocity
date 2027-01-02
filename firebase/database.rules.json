@@ -416,6 +416,101 @@
                   }
                 }
               }
+            },
+            "market": {
+              "stalls": {
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                "$s": {
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((!newData.exists() && (data.child('by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) || (newData.child('by').val() === auth.uid && (!data.exists() || (data.child('by').val() === auth.uid && newData.child('t').val() === data.child('t').val()))))",
+                  ".validate": "$s.matches(/^s[0-7]$/) && newData.hasChildren(['name', 'by', 'byName', 't'])",
+                  "name": {
+                    ".validate": "newData.isString() && newData.val().length <= 20 && newData.val().length > 0"
+                  },
+                  "about": {
+                    ".validate": "newData.isString() && newData.val().length <= 100"
+                  },
+                  "by": {
+                    ".validate": "newData.isString()"
+                  },
+                  "byName": {
+                    ".validate": "newData.isString() && newData.val().length <= 20"
+                  },
+                  "t": {
+                    ".validate": "newData.isNumber()"
+                  },
+                  "$x": {
+                    ".validate": false
+                  }
+                }
+              },
+              "contact": {
+                "$s": {
+                  ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && (newData.parent().parent().child('stalls').child($s).child('by').val() === auth.uid || (!newData.exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/market/stalls/' + $s + '/by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
+                  ".validate": "$s.matches(/^s[0-7]$/) && newData.isString() && newData.val().length <= 80"
+                }
+              },
+              "items": {
+                ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                "$s": {
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && (!newData.exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/market/stalls/' + $s + '/by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                  ".validate": "$s.matches(/^s[0-7]$/)",
+                  "$i": {
+                    ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && ((newData.parent().parent().parent().child('stalls').child($s).child('by').val() === auth.uid && (!data.exists() || !newData.exists() || newData.child('t').val() === data.child('t').val())) || (!newData.exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/market/stalls/' + $s + '/by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
+                    ".validate": "$i.matches(/^i[0-7]$/) && newData.hasChildren(['id', 'kind', 'name', 't']) && newData.child('id').val() === $i && newData.child('price').exists() === (newData.child('kind').val() === 'sell') && newData.child('url').exists() === (newData.child('kind').val() === 'tool')",
+                    "id": {
+                      ".validate": "newData.isString() && newData.val().length <= 2"
+                    },
+                    "kind": {
+                      ".validate": "newData.isString() && newData.val().matches(/^(share|sell|tool)$/)"
+                    },
+                    "name": {
+                      ".validate": "newData.isString() && newData.val().length <= 50 && newData.val().length > 0"
+                    },
+                    "about": {
+                      ".validate": "newData.isString() && newData.val().length <= 300"
+                    },
+                    "price": {
+                      ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() < 1000000"
+                    },
+                    "url": {
+                      ".validate": "newData.isString() && newData.val().length <= 600 && newData.val().matches(/^https:\\/\\//)"
+                    },
+                    "pic": {
+                      ".validate": "newData.isNumber()"
+                    },
+                    "t": {
+                      ".validate": "newData.isNumber()"
+                    },
+                    "$x": {
+                      ".validate": false
+                    }
+                  }
+                }
+              },
+              "pics": {
+                "$s": {
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && (!newData.exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/market/stalls/' + $s + '/by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                  ".validate": "$s.matches(/^s[0-7]$/)",
+                  "$i": {
+                    ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+                    ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && (newData.parent().parent().parent().child('stalls').child($s).child('by').val() === auth.uid || (!newData.exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/market/stalls/' + $s + '/by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
+                    ".validate": "$i.matches(/^i[0-7]$/) && newData.isString() && newData.val().length <= 65000 && newData.val().matches(/^data:image\\/(webp|jpeg|png);base64,/)"
+                  }
+                }
+              },
+              "reports": {
+                ".read": "auth != null && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
+                "$s": {
+                  "$i": {
+                    ".write": "auth != null && !newData.exists() && root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid",
+                    "$uid": {
+                      ".write": "auth != null && auth.uid === $uid && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && ((root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true && (root.child('worlds/' + $env + '/houses/' + $h + '/private').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/members/' + auth.uid).val() === true)) || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && newData.exists()",
+                      ".validate": "$s.matches(/^s[0-7]$/) && $i.matches(/^i[0-7]$/) && newData.isNumber() && newData.val() === root.child('worlds/' + $env + '/houses/' + $h + '/market/items/' + $s + '/' + $i + '/t').val()"
+                    }
+                  }
+                }
+              }
             }
           }
         },

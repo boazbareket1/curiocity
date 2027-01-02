@@ -73,6 +73,12 @@ export default async function (config) {
     sendIdea: o => D.set(top(`suggestions/${uid}/${o.id}`), o), removeIdea: (by, id) => D.remove(top(`suggestions/${by}/${id}`)),
     async myIdeas() { return (await D.get(top('suggestions/' + uid))).val() || {}; },
     async allIdeas() { try { return (await D.get(top('suggestions'))).val() || {}; } catch { return null; } }, // null: החשבון הזה אינו מנהל הכפר
+    // השוק: פרטי הקשר והתמונות נטענים רק כשמבקשים אותם. הדיווחים נקראים רק על ידי בעל הכפר
+    watchMarket(f, no, boss) { const on = (k, bad) => D.onValue(at('market/' + k), v => f(k, v.val() || {}), bad), off = [on('stalls', no), on('items', no), ...(boss ? [on('reports', () => {})] : [])]; return () => off.forEach(g => g()); },
+    openStall: (s, o, how) => D.update(at('market'), { ['stalls/' + s]: o, ['contact/' + s]: how || null }), closeStall: s => D.update(at('market'), Object.fromEntries(['stalls', 'contact', 'items', 'pics'].map(k => [`${k}/${s}`, null]))),
+    saveGood: (s, o, img) => D.update(at('market'), { [`items/${s}/${o.id}`]: o, ...(img !== undefined ? { [`pics/${s}/${o.id}`]: img } : {}) }), removeGood: (s, id) => D.update(at('market'), { [`items/${s}/${id}`]: null, [`pics/${s}/${id}`]: null }),
+    async goodPic(s, id) { return (await D.get(at(`market/pics/${s}/${id}`))).val(); }, async stallContact(s) { return (await D.get(at('market/contact/' + s))).val(); },
+    reportGood: (s, id, t) => D.set(at(`market/reports/${s}/${id}/${uid}`), t), clearReports: (s, id) => D.remove(at(`market/reports/${s}/${id}`)),
     get canClose() { return canClose; }, setClosed: v => D.set(at('closed'), v),
     async kick(id) { await D.set(at('banned/' + id), true); await D.remove(at(`presence/${room}/${id}`)); }
   };

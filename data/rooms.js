@@ -50,7 +50,8 @@ export const rooms = {
       { kind: 'homes', door: true, label: 'שביל הבתים', rect: [352, 178, 118, 200], at: .62 },
       { kind: 'door', door: true, to: 'club', label: 'מועדון המפגשים', rect: [585, 210, 290, 232], at: .56 },
       { kind: 'door', door: true, to: 'healing', label: 'מרחב טיפולים', rect: [1000, 274, 108, 84], at: .78 },
-      { kind: 'door', door: true, to: 'team', label: 'חדר ישיבות', rect: [1174, 279.5, 108, 163.0], at: .38 }
+      { kind: 'door', door: true, to: 'team', label: 'חדר ישיבות', rect: [1174, 279.5, 108, 163.0], at: .38 },
+      { kind: 'door', door: true, to: 'market', label: 'שוק הכפר', rect: [876, 400, 92, 110], at: .45, z: 642 } // z: לפני עמוד השער
     ],
     fixed: [
       { type: 'pod', id: 'p1', x: 1285, y: 812, data: { set: 0 } },
@@ -97,7 +98,7 @@ export const rooms = {
       { kind: 'homes', label: 'מגרש לבית', rect: [550, 312, 140, 32], sign: [620, 335] }
     ],
     fixed: [
-      { type: 'trails', id: 'trails', x: 432, y: 716, data: { to: ['village', 'glade', 'caves'] } },
+      { type: 'trails', id: 'trails', x: 432, y: 716, data: { to: ['village', 'market', 'caves'] } },
       { type: 'trails', id: 'trails2', x: 1252, y: 428, data: { to: ['waterfall', 'caves', 'glade'], big: 1.4 } },
       { type: 'pod', id: 'p1', x: 660, y: 668, data: { set: 2 } },
       { type: 'pod', id: 'p2', x: 1140, y: 452, data: { set: 3 } }
@@ -193,7 +194,7 @@ export const rooms = {
       { kind: 'homes', label: 'מגרש לבית', rect: [960, 440, 200, 46], sign: [1060, 462] }
     ],
     fixed: [
-      { type: 'trails', id: 'trails', x: 452, y: 752, data: { to: ['village', 'stream', 'workshop'] } },
+      { type: 'trails', id: 'trails', x: 452, y: 752, data: { to: ['village', 'stream', 'market'] } },
       { type: 'trails', id: 'trails2', x: 1205, y: 486, data: { to: ['wonder', 'caves', 'workshop'], big: 1.4 } },
       { type: 'pod', id: 'p1', x: 560, y: 690, data: { set: 0 } },
       { type: 'pod', id: 'p2', x: 1060, y: 645, data: { set: 4 } }
@@ -342,9 +343,50 @@ export const rooms = {
     ],
     fixed: [
       { type: 'trails', id: 'trails', x: 1120, y: 806, data: { to: ['village', 'glade', 'wonder'], big: .78 } },
-      { type: 'trails', id: 'trails2', x: 1132, y: 468, data: { to: ['waterfall', 'caves', 'stream'], big: 1.15 } },
+      { type: 'trails', id: 'trails2', x: 1132, y: 468, data: { to: ['market', 'caves', 'stream'], big: 1.15 } },
       { type: 'pod', id: 'p1', x: 372, y: 752, data: { set: 4 } },
       { type: 'pod', id: 'p2', x: 700, y: 428, data: { set: 1 } }
+    ]
+  },
+  market: {
+    name: 'שוק הכפר', dir: 'assets/market/', w: 1500, h: 844, sound: { market: .34, village: .14 }, depth: { y0: 300, k: .27 }, spawn: [720, 655],
+    walk: [
+      [[130, 594], [200, 592], [240, 608], [340, 608], [350, 592], [430, 582], [500, 568], [560, 563], [650, 556], [750, 554], [870, 556], [950, 562], [1010, 568], [1090, 580], [1125, 588], [1165, 606], [1270, 608], [1310, 594], [1390, 592], [1390, 655], [1310, 695], [1215, 715], [1235, 830], [300, 830], [290, 715], [190, 695], [125, 655]],  // הרחבה
+      [[20, 576], [60, 552], [100, 530], [108, 510], [90, 490], [78, 478], [120, 470], [150, 455], [165, 455], [145, 470], [140, 485], [150, 500], [185, 512], [195, 520], [155, 535], [145, 555], [155, 580], [220, 600], [135, 604]],  // השביל השמאלי
+      [[1290, 604], [1350, 578], [1365, 550], [1350, 525], [1335, 510], [1345, 500], [1375, 490], [1380, 478], [1410, 480], [1400, 495], [1382, 508], [1385, 525], [1410, 540], [1455, 555], [1475, 565], [1455, 580], [1395, 588], [1385, 604]]  // השביל הימני
+    ],
+    blocks: [],
+    front: [{ src: 'bench-l.webp', x: 98.4, y: 636.5, w: 193.3, z: 760 }, { src: 'bench-r.webp', x: 1208.3, y: 629.5, w: 190.4, z: 756 }],
+    seats: [
+      { id: 's0', x: 155, y: 656, z: 762, size: 1, cushion: null },
+      { id: 's1', x: 232, y: 676, z: 764, size: 1, cushion: null },
+      { id: 's2', x: 1345, y: 648, z: 758, size: 1, cushion: null },
+      { id: 's3', x: 1262, y: 668, z: 760, size: 1, cushion: null },
+      { id: 's4', x: 610, y: 700, z: 700, size: 1, cushion: 0 },
+      { id: 's5', x: 890, y: 700, z: 700, size: 1, cushion: 1 },
+      { id: 's6', x: 655, y: 775, z: 775, size: 1, cushion: 2 },
+      { id: 's7', x: 845, y: 775, z: 775, size: 1, cushion: 3 }
+    ],
+    zones: [
+      { id: 'c1', name: 'ספסל השביל', x: 200, y: 660, rx: 110, ry: 48, sign: [215, 626] },
+      { id: 'c2', name: 'ספסל הבמבוק', x: 1300, y: 655, rx: 110, ry: 48, sign: [1300, 620] },
+      { id: 'circle', name: 'מעגל השיח', x: 750, y: 738, rx: 215, ry: 72 }
+    ],
+    spots: [ // n: מספר הדוכן. הדוכנים נשמרים לפיו, לכן הוא לא משתנה
+      { kind: 'stall', door: true, n: 0, label: 'דוכן פנוי', rect: [185, 365, 215, 225], at: 0.73, left: 0.65 },
+      { kind: 'stall', door: true, n: 1, label: 'דוכן פנוי', rect: [402, 375, 112, 200], at: 0.76, left: 0.42 },
+      { kind: 'stall', door: true, n: 2, label: 'דוכן פנוי', rect: [516, 383, 110, 172], at: 0.81, left: 0.46 },
+      { kind: 'stall', door: true, n: 3, label: 'דוכן פנוי', rect: [628, 388, 115, 160], at: 0.81, left: 0.51 },
+      { kind: 'stall', door: true, n: 4, label: 'דוכן פנוי', rect: [755, 388, 118, 160], at: 0.81, left: 0.49 },
+      { kind: 'stall', door: true, n: 5, label: 'דוכן פנוי', rect: [876, 383, 114, 172], at: 0.81, left: 0.47 },
+      { kind: 'stall', door: true, n: 6, label: 'דוכן פנוי', rect: [990, 375, 108, 198], at: 0.78, left: 0.56 },
+      { kind: 'stall', door: true, n: 7, label: 'דוכן פנוי', rect: [1100, 365, 215, 225], at: 0.73, left: 0.38 }
+    ],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 420, y: 800, data: { to: ['village', 'workshop', 'glade'], big: .85 } },
+      { type: 'trails', id: 'trails2', x: 1425, y: 566, data: { to: ['stream', 'club', 'caves'], big: 1.15 } },
+      { type: 'stalls', id: 'stalls', x: 1075, y: 790, data: {} },
+      { type: 'pod', id: 'p1', x: 590, y: 628, data: { set: 3 } }
     ]
   },
   // מבני הכניסה. הצילומים נגזרו מצילומי הבתים ב-tools/rooms_inside.py
@@ -484,6 +526,7 @@ export const places = {
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
   wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
   workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] },
+  market: { name: 'שוק הכפר', sign: 'אל השוק', room: 'market', about: 'כאן כל אחד יכול לפתוח דוכן: לשתף, למכור או להזמין לנסות כלי.', to: ['workshop', 'glade', 'village'] },
   club: { name: 'מועדון המפגשים', sign: 'אל המועדון', room: 'club', about: 'ערב, שרשראות אור ומפגשים עם חברים.', to: ['team', 'healing', 'village'] },
   team: { name: 'חדר ישיבות', sign: 'אל חדר הישיבות', room: 'team', about: 'כאן צוות הכפר קובע סדר יום ומחליט יחד.', to: ['club', 'healing', 'village'] },
   healing: { name: 'מרחב הטיפולים', sign: 'אל מרחב הטיפולים', room: 'healing', about: 'כאן מכירים מטפלים וקובעים פגישה.', to: ['club', 'team', 'village'] }

@@ -2,7 +2,7 @@
 import { boards, ways } from '../data/boards.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const day = t => new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' });
-const digits = s => { const d = s.replace(/\D/g, '').replace(/^00/, ''); return d.startsWith('0') ? '972' + d.slice(1) : d; };
+export const digits = s => { const d = s.replace(/\D/g, '').replace(/^00/, ''); return d.startsWith('0') ? '972' + d.slice(1) : d; };
 const reach = o => ({ whatsapp: 'https://wa.me/' + digits(o.detail || ''), phone: 'tel:+' + digits(o.detail || ''), mail: 'mailto:' + encodeURIComponent(o.detail || '').replace(/%40/g, '@'), facebook: /^https:\/\/([\w-]+\.)*(facebook|fb)\.com\//.test(o.detail || '') ? o.detail : '' })[o.way];
 const wrong = (way, d) => ways[way].type === 'tel' ? (/^[+\d][\d\s().-]*$/.test(d) && digits(d).length >= 9 && digits(d).length <= 15 ? '' : 'כתבו מספר טלפון מלא') : way === 'mail' ? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d) ? '' : 'כתבו כתובת מייל מלאה') : way === 'facebook' && !d ? 'כתבו את השם או את הקישור שלכם בפייסבוק' : '';
 

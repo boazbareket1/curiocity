@@ -61,5 +61,21 @@ def indoors(r, L=32):  # הכפר מבעד לקיר, ופעמוני במבוק
     for at in (4.6, 11.9, 18.4, 25.6):
         for i in range(r.integers(2, 5)): put(b, at + i * r.uniform(.22, .5), modes(r.choice(notes), .12, ((1, 1.), (2.76, .12))), r.uniform(.25, .75), r.uniform(.12, .3))
     return out + b + hall(b, r, .9, 2200, .015) * .4 + noise(r, L, 200, 800, 2) * .008 * slow(r, L, 5, .3)
+def market(r, L=32):  # המולה רחוקה בלי מילים, פעמוני במבוק ובד ברוח
+    y = np.zeros((L * R, 2)); n = L * R
+    for v in range(14):  # כל קול: צליל גרוני דרך שתי תהודות, בהברות ובמשפטים
+        f0 = r.uniform(95, 215); t = np.arange(n) / R; k = round(f0 * L) / L; ph = 2 * np.pi * k * t + 1.5 * np.sin(2 * np.pi * (r.integers(8, 20) / L) * t + r.random() * 6); src = sum(np.sin(ph * h) / h for h in range(1, 12))[:, None]
+        syl = np.zeros(n); at = r.uniform(0, 2)
+        while at < L - .4:
+            for _ in range(r.integers(4, 12)):
+                d = int(r.uniform(.1, .24) * R); i = int(at * R)
+                if i + d >= n: break
+                syl[i:i + d] += np.hanning(d) * r.uniform(.4, 1); at += d / R * r.uniform(.8, 1.3)
+            at += r.uniform(.7, 3.2)
+        a = spec(src, r.uniform(350, 600), r.uniform(700, 950), 6) + .35 * spec(src, r.uniform(1000, 1300), r.uniform(1500, 2000), 6); pan = r.uniform(.1, .9); y += a * syl[:, None] * r.uniform(.3, 1) * np.array([np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)])
+    y = spec(y, 180, 1300); y = y * .35 + hall(y, r, .9, 1500, .03) * .9; y /= y.std(); b = np.zeros_like(y); notes = [587, 659, 784, 880, 1047]
+    for at in (2.8, 9.4, 15.1, 21.7, 27.6):
+        for i in range(r.integers(2, 6)): put(b, at + i * r.uniform(.16, .45), modes(r.choice(notes), .16, ((1, 1.), (2.76, .2))), r.uniform(.2, .8), r.uniform(.5, 1.))
+    return y * .035 + (b + hall(b, r, .8, 2600, .015) * .5) * .11 + noise(r, L, 300, 1600, 2) * .03 * slow(r, L, 9, .02) ** 2
 if __name__ == '__main__':
-    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035))): save(f(np.random.default_rng(40 + i)), f.__name__, rms)
+    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035), (market, .035))): save(f(np.random.default_rng(40 + i)), f.__name__, rms)
