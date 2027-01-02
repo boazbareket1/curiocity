@@ -18,6 +18,7 @@ export default async function (config) {
       if (closed && owner !== uid) throw Object.assign(Error('closed'), { code: 'closed' });
       if (canClose) houseOffs.push(D.onValue(at('closed'), v => cb.closed?.(v.val() === true), () => {}));
       let meta = null; ready = true; try { meta = (await D.get(at('meta'))).val(); } catch { ready = false; } // הכללים בשרת עוד לא עודכנו לבתים
+      if (meta?.scene === 'therapy' && owner !== uid && (await D.get(at('members/' + uid))).val() !== true) throw Object.assign(Error('private'), { code: 'private' });
       await D.remove(at('signal/' + uid)); const list = v => Object.values(v.val() || {}), quiet = () => {};
       if (ready) { houseOffs.push(D.onValue(at('meta'), v => cb.meta?.(v.val()), quiet)); if (meta) { houseOffs.push(D.onValue(at('items/shared'), v => cb.items?.('shared', list(v)), quiet)); if (owner === uid) houseOffs.push(D.onValue(at('items/private'), v => cb.items?.('private', list(v)), quiet)); } else houseOffs.push(D.onValue(at('homes'), v => cb.homes?.(v.val() || {}), quiet)); }
       houseOffs.push(
@@ -54,6 +55,18 @@ export default async function (config) {
     async media(box, id) { return (await D.get(at(`media/${box}/${id}`))).val(); },
     account: () => ({ google: !auth.currentUser.isAnonymous, email: auth.currentUser.email || '' }),
     async google() { const p = new U.GoogleAuthProvider(); try { await U.linkWithPopup(auth.currentUser, p); await auth.currentUser.getIdToken(true); return 'linked'; } catch (e) { if (e.code !== 'auth/credential-already-in-use') throw e; await U.signInWithCredential(auth, U.GoogleAuthProvider.credentialFromError(e)); return 'switched'; } },
+    // מרחב הטיפולים: talks/<מטפל>/<מטופל> נקרא רק על ידי שניהם, ו-links אומר למטופל אילו פגישות לפתוח
+    watchHealing(f, no) {
+      const t = {}, mine = {}, off = [], on = (p, g, bad = no) => D.onValue(at('healing/' + p), v => g(v.val() || {}), bad), quiet = () => {};
+      off.push(on('cards', v => f('cards', v)), on('ok', v => f('ok', v)), on('talks/' + uid, v => f('inbox', v)), on('links/' + uid, v => { for (const h of Object.keys(v)) t[h] ||= on(`talks/${h}/${uid}`, x => { if (x.ask || x.answer) mine[h] = x; else delete mine[h]; f('mine', { ...mine }); }, quiet); }));
+      return () => { off.forEach(g => g()); Object.values(t).forEach(g => g()); };
+    },
+    async saveCard(o) { await D.remove(at('healing/ok/' + uid)); await D.set(at('healing/cards/' + uid), o); }, approveHealer: id => D.set(at('healing/ok/' + id), true),
+    async dropCard(id = uid) { await D.remove(at('healing/ok/' + id)); await D.remove(at('healing/cards/' + id)); },
+    async askHealer(h, o) { await D.set(at(`healing/talks/${h}/${uid}/ask`), o); await D.set(at(`healing/links/${uid}/${h}`), true); },
+    answerTalk: (who, o) => D.set(at(`healing/talks/${uid}/${who}/answer`), o), dropTalk: (h, who) => D.remove(at(`healing/talks/${h}/${who}`)),
+    async privateRoom(h, who) { const p = k => top(`houses/${h}/${k}`); await D.set(p('owner'), uid); await D.set(p('private'), true); await D.set(p('members/' + who), true); await D.set(p('meta'), { scene: 'therapy', name: 'חדר טיפול' }); },
+    async letIn(h, who, v) { await D.set(top(`houses/${h}/members/${who}`), v || null); if (!v) await D.remove(top(`houses/${h}/presence/therapy/${who}`)); },
     // לוח המודעות: המודעות שייכות לכפר, וההצעות נשמרות בתיבה אחת לכל הכפרים
     watchBoard: (f, no) => D.onValue(at('board'), v => f(v.val() || {}), no),
     addPost: (b, o) => D.set(at(`board/${b}/${o.id}`), o), removePost: (b, id) => D.remove(at(`board/${b}/${id}`)),
