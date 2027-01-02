@@ -43,7 +43,7 @@ export const rooms = {
     zones: [
       { id: 'c1', name: 'גשר הלחישות', x: 955, y: 539, rx: 192, ry: 30, sign: [1010, 490] },
       { id: 'c2', name: 'פינת הסוכות', x: 1089, y: 451, rx: 76, ry: 36, sign: [1200, 474] },
-      { id: 'stage', name: 'במת השער', x: 1124, y: 670, rx: 146, ry: 42, sign: [1124, 618] },
+      { id: 'stage', name: 'במת השער', x: 1124, y: 670, rx: 146, ry: 42, sign: [1056, 618] },
       { id: 'circle', name: 'מעגל השיח', x: 434, y: 635, rx: 384, ry: 128 }
     ],
     spots: [ // אזורים בצילום שאפשר לגעת בהם
@@ -51,7 +51,8 @@ export const rooms = {
       { kind: 'homes', label: 'הבתים', rect: [1106.4, 279.5, 174.7, 163.0] }
     ],
     fixed: [
-      { type: 'pod', id: 'p1', x: 1234, y: 748, data: { set: 0 } },
+      { type: 'pod', id: 'p1', x: 1285, y: 812, data: { set: 0 } },
+      { type: 'board', id: 'board', x: 1215, y: 690, data: {} },
       { type: 'pod', id: 'p2', x: 400, y: 822, data: { set: 1 } },
       { type: 'trails', id: 'trails', x: 868, y: 738, data: { to: ['homes', 'stream', 'caves'] } },
       { type: 'trails', id: 'trails2', x: 1112, y: 503, data: { to: ['glade', 'wonder', 'workshop'], big: 1.4 } },

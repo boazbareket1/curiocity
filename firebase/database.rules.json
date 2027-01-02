@@ -264,6 +264,33 @@
                   ".validate": "newData.isString() && newData.val().length <= 460000 && newData.val().matches(/^(data:image\\/(webp|jpeg|png);base64,.*)?$/)"
                 }
               }
+            },
+            "board": {
+              ".read": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid))",
+              "$b": {
+                "$id": {
+                  ".write": "auth != null && (!root.child('worlds/' + $env + '/houses/' + $h + '/banned/' + auth.uid).exists() && (root.child('worlds/' + $env + '/houses/' + $h + '/closed').val() !== true || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)) && root.child('worlds/' + $env + '/houses/' + $h + '/owner').exists() && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('by').val() === auth.uid || root.child('worlds/' + $env + '/houses/' + $h + '/owner').val() === auth.uid)))",
+                  ".validate": "$b.matches(/^[a-z]{2,12}$/) && $b !== 'ideas' && newData.hasChildren(['id', 'text', 'by', 'byName', 't']) && newData.child('id').val() === $id",
+                  "id": {
+                    ".validate": "newData.isString() && newData.val().length <= 20"
+                  },
+                  "text": {
+                    ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().length > 0"
+                  },
+                  "by": {
+                    ".validate": "newData.isString()"
+                  },
+                  "byName": {
+                    ".validate": "newData.isString() && newData.val().length <= 20"
+                  },
+                  "t": {
+                    ".validate": "newData.isNumber()"
+                  },
+                  "$x": {
+                    ".validate": false
+                  }
+                }
+              }
             }
           }
         },
@@ -276,6 +303,40 @@
             },
             "$x": {
               ".validate": false
+            }
+          }
+        },
+        "suggestions": {
+          ".read": "auth != null && (auth.token.email === 'KEEPER_EMAIL' && auth.token.email_verified === true)",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$id": {
+              ".write": "auth != null && ((!data.exists() && auth.uid === $uid && ($env === 'live' || $env === 'dev')) || (data.exists() && !newData.exists() && (auth.uid === $uid || (auth.token.email === 'KEEPER_EMAIL' && auth.token.email_verified === true))))",
+              ".validate": "newData.hasChildren(['id', 'text', 'name', 'talk', 't']) && newData.child('id').val() === $id && (newData.child('talk').val() === false || newData.child('way').exists())",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 1000 && newData.val().length > 0"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "talk": {
+                ".validate": "newData.isBoolean()"
+              },
+              "way": {
+                ".validate": "newData.isString() && newData.val().matches(/^(whatsapp|phone|mail|facebook|village)$/)"
+              },
+              "detail": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "$x": {
+                ".validate": false
+              }
             }
           }
         }
