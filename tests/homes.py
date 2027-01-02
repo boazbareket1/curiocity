@@ -35,7 +35,7 @@ with sync_playwright() as p:
         btn(B, 'לשתף').click(); B.wait_for_selector('.postcard img'); B.wait_for_timeout(300); check('הקישור מוביל לפריט', '%26i%3Di' in B.get_attribute('a.main', 'href'))
         if SHOTS: B.screenshot(path=SHOTS + '/share.png')
         btn(B, 'קוד לסריקה').click(); B.wait_for_selector('.qr svg'); check('קוד לסריקה', True)
-    B.click('#sclose'); B.evaluate('__curio.homes.spot("exit")'); B.wait_for_function('__curio.world.roomId === "clearing"'); B.wait_for_selector('#veil', state='hidden'); check('חזרה לכפר', B.evaluate('__curio.house') in H)
+    B.click('#sclose'); B.click('#leave'); B.locator('.pick-home button', has_text='מעגל האש').click(); B.wait_for_function('__curio.world.roomId === "clearing"'); B.wait_for_selector('#veil', state='hidden'); check('חזרה לכפר', B.evaluate('__curio.house') in H)
     A.evaluate('__curio.net.setMeta(__curio.house, { scene: "pavilion", out: "lodge", name: "הבית של דנה" })'); A.wait_for_function('__curio.world.roomId === "pavilion"'); A.wait_for_selector('#veil', state='hidden'); A.wait_for_timeout(700)
     check('התכנים עוברים לבית החדש', A.locator('.slot.full img').count() == 1)
     if SHOTS: A.set_viewport_size({'width': 1400, 'height': 860}); A.evaluate('__curio.world.sit("s2")'); A.wait_for_timeout(4500); A.screenshot(path=SHOTS + '/pav.png')

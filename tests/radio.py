@@ -30,7 +30,7 @@ with sync_playwright() as p:
         if g.evaluate('__curio.world.roomId') != sc: g.evaluate('s => __curio.net.setMeta(__curio.house, { scene: s, out: s, name: "הבית של דנה" })', sc); g.wait_for_function('s => __curio.world.roomId === s', arg=sc); g.wait_for_selector('#veil', state='hidden'); plays(); check('ממשיך לנגן בבית השני', R('on') and amb() == [])
         g.evaluate('__curio.world.goTo(1090, 700)'); g.wait_for_timeout(3000)
         if SHOTS: g.screenshot(path=f'{SHOTS}/radio-{sc}-{w}.png')
-    g.evaluate('__curio.homes.spot("exit")'); g.wait_for_function('__curio.world.roomId === "clearing"'); g.wait_for_selector('#veil', state='hidden'); g.wait_for_timeout(600); check('שקט בכפר', not R('playing') and not g.is_visible('#radio') and 'village' in amb())
+    g.evaluate('void __curio.go(JSON.parse(localStorage.getItem("curio-village")))'); g.wait_for_function('__curio.world.roomId === "clearing"'); g.wait_for_selector('#veil', state='hidden'); g.wait_for_timeout(600); check('שקט בכפר', not R('playing') and not g.is_visible('#radio') and 'village' in amb())
     g.reload(); g.fill('#name', 'דנה'); g.click('#go'); g.wait_for_function('window.__curio?.self'); check('התחנה נשמרה', R('station') == 'harp')
     check('אין שגיאות', not er); print(er[:4]); b.close()
 sys.exit(bad)
