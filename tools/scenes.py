@@ -1,4 +1,4 @@
-"""צלילי המקומות, סינתזה בלבד: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית. python3 tools/scenes.py
+"""צלילי המקומות, סינתזה בלבד: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה, בית, נטיפים ופעמונים. python3 tools/scenes.py [שמות]
 הכול נבנה על מעגל זמן (גם ההד), לכן הלולאה בדפדפן בלי תפר. האורכים תואמים ל-LEN ב-js/ambience.js."""
 import os, subprocess, sys, tempfile, wave, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from birds import whistle
@@ -61,5 +61,22 @@ def indoors(r, L=32):  # הכפר מבעד לקיר, ופעמוני במבוק
     for at in (4.6, 11.9, 18.4, 25.6):
         for i in range(r.integers(2, 5)): put(b, at + i * r.uniform(.22, .5), modes(r.choice(notes), .12, ((1, 1.), (2.76, .12))), r.uniform(.25, .75), r.uniform(.12, .3))
     return out + b + hall(b, r, .9, 2200, .015) * .4 + noise(r, L, 200, 800, 2) * .008 * slow(r, L, 5, .3)
+def dripstone(r, L=40):  # טיפות גדולות אל בריכה במערה: נקישה, בועה שעולה, והד ארוך. מתחת להן פכפוך רחוק
+    y = np.zeros((L * R, 2)); t = .8
+    while t < L - .6:
+        f = float(r.choice([520, 585, 660, 780, 880, 1040])) * r.uniform(.985, 1.015); pan = r.uniform(.1, .9); g = r.uniform(.3, 1)
+        put(y, t, drop(f * 2.1, .012, .05), pan, g * .22); put(y, t + .045, drop(f, .055, .35), pan, g)
+        if r.random() < .35: put(y, t + .17, drop(f * 1.33, .035, .3), pan, g * .35)
+        t += r.choice([.9, 1.5, 2.3, 3.1]) * r.uniform(.8, 1.2)
+    far = np.zeros_like(y)
+    for at in r.random(L * 11) * L: f = np.exp(r.normal(np.log(620), .35)); put(far, at, drop(f, .02, .3), r.uniform(.2, .5), r.random() ** 2 * .2)
+    wet = hall(y + far, r, 3.6, 2300, .045, ((.071, .25), (.118, .2), (.187, .14))); return y * .2 + far * .15 + wet * .85 + noise(r, L, 70, 220, 2) * .005 * slow(r, L, 5, .5)
+def chimes(r, L=36):  # פעמוני בדולח ומתכת שהרוח נוגעת בהם, בסולם פנטטוני
+    y = np.zeros((L * R, 2)); notes = [587.3, 659.3, 740, 880, 987.8, 1174.7, 1318.5]
+    for at, n in ((1.4, 4), (7.8, 2), (12.2, 5), (18.9, 3), (24.1, 4), (30.3, 2)):
+        i = int(r.integers(0, 4))
+        for _ in range(n): put(y, at, modes(notes[i], .75, ((1, 1.), (2.76, .16), (5.4, .03))), r.uniform(.15, .85), r.uniform(.12, .4)); at += r.uniform(.28, .85); i = int(np.clip(i + r.choice([-2, -1, 1, 2]), 0, 6))
+    return y * .55 + hall(y, r, 2.2, 3000, .025) * .5 + breeze(r, L) * .012
 if __name__ == '__main__':
-    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035))): save(f(np.random.default_rng(40 + i)), f.__name__, rms)
+    for i, (f, rms) in enumerate(((babble, .06), (falls, .09), (fire, .05), (cave, .045), (tunnel, .035), (breeze, .05), (craft, .035), (indoors, .035), (dripstone, .04), (chimes, .035))):
+        if not sys.argv[1:] or f.__name__ in sys.argv[1:]: save(f(np.random.default_rng(40 + i)), f.__name__, rms)

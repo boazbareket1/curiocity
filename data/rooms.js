@@ -347,6 +347,78 @@ export const rooms = {
       { type: 'pod', id: 'p2', x: 700, y: 428, data: { set: 1 } }
     ]
   },
+  // שני צילומים של בועז. החזית נגזרה ב-tools/cut_places.py
+  dripstone: {
+    name: 'מערת הנטיפים', dir: 'assets/dripstone/', w: 1500, h: 844, sound: { dripstone: .32, fire: .22, falls: .13 }, depth: { y0: 400, k: .37 }, spawn: [565, 805],
+    walk: [
+      [[20, 830], [20, 768], [110, 722], [155, 695], [205, 668], [202, 600], [290, 562], [325, 588], [360, 604], [400, 618], [450, 634], [530, 636], [1000, 650], [1095, 654], [1108, 636], [1165, 614], [1222, 590], [1345, 600], [1305, 655], [1335, 700], [1355, 728], [1430, 760], [1480, 782], [1480, 830]],  // החול
+      [[200, 602], [158, 548], [168, 534], [207, 519], [247, 492], [272, 479], [262, 452], [298, 456], [310, 468], [318, 479], [302, 500], [286, 515], [272, 540], [290, 564]],  // השביל השמאלי
+      [[1220, 594], [1224, 570], [1200, 542], [1130, 530], [1108, 521], [1170, 513], [1215, 501], [1262, 495], [1270, 501], [1252, 526], [1300, 546], [1338, 566], [1345, 602]]  // השביל הימני
+    ],
+    blocks: [{ x: 616, y: 646, rx: 44, ry: 13 }, { x: 803, y: 636, rx: 40, ry: 12 }, { x: 907, y: 645, rx: 46, ry: 14 }, { x: 988, y: 671, rx: 40, ry: 16 }, { x: 934, y: 752, rx: 70, ry: 26 }, { x: 747, y: 772, rx: 82, ry: 24 }, { x: 586, y: 738, rx: 68, ry: 26 }, { x: 505, y: 698, rx: 48, ry: 20 }, { x: 761, y: 682, rx: 98, ry: 36 }, { x: 535, y: 655, rx: 54, ry: 20 }, { x: 703, y: 630, rx: 44, ry: 13 }, { x: 1034, y: 716, rx: 50, ry: 26 }],
+    front: [{ src: 'stone-b.webp', x: 458.3, y: 671.4, w: 92.0, z: 716 }, { src: 'pouf-a.webp', x: 522.3, y: 703.4, w: 126.9, z: 766 }, { src: 'stone-c.webp', x: 668.5, y: 735.4, w: 157.8, z: 796 }, { src: 'pouf-b.webp', x: 867.6, y: 715.6, w: 132.8, z: 784 }, { src: 'stone-e.webp', x: 953.8, y: 649.3, w: 89.7, z: 686 }, { src: 'table-l.webp', x: 485.6, y: 560.8, w: 101.9, z: 677 }, { src: 'table-r.webp', x: 982.3, y: 668.5, w: 96.1, z: 742 }],
+    fire: { x: 767, y: 683 },
+    falls: [[584, 128, 20, 110], [594, 225, 30, 140], [604, 350, 36, 145], [575, 528, 45, 38], [640, 520, 50, 34], [973, 360, 4, 212]],
+    glints: [[880, 578, 190, 24], [620, 508, 110, 8], [975, 574, 26, 6]],
+    seats: [
+      { id: 's0', x: 616, y: 631, z: 656, size: 1, cushion: null },
+      { id: 's1', x: 803, y: 625, z: 643, size: 1, cushion: null },
+      { id: 's2', x: 907, y: 634, z: 656, size: 1, cushion: null },
+      { id: 's3', x: 988, y: 662, z: 687, size: 1, cushion: null },
+      { id: 's4', x: 934, y: 742, z: 786, size: 1, cushion: null },
+      { id: 's5', x: 747, y: 755, z: 798, size: 1, cushion: null },
+      { id: 's6', x: 586, y: 729, z: 768, size: 1, cushion: null },
+      { id: 's7', x: 505, y: 683, z: 718, size: 1, cushion: null }
+    ],
+    zones: [
+      { id: 'c1', name: 'פתח הטחב', x: 240, y: 520, rx: 95, ry: 62, sign: [225, 566] },
+      { id: 'c2', name: 'שער הג׳ונגל', x: 1250, y: 540, rx: 110, ry: 52, sign: [1310, 590] },
+      { id: 'c3', name: 'פינת הפנס', x: 265, y: 655, rx: 85, ry: 38, sign: [205, 690] },
+      { id: 'circle', name: 'מדורת הנטיפים', x: 765, y: 705, rx: 335, ry: 112 }
+    ],
+    spots: [{ kind: 'homes', label: 'מגרש לבית', rect: [1180, 715, 210, 80], sign: [1285, 760] }],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 400, y: 715, data: { to: ['village', 'caves', 'stream'] } },
+      { type: 'trails', id: 'trails2', x: 1180, y: 655, data: { to: ['wonder', 'tunnel', 'waterfall'], big: 1.15 } },
+      { type: 'pod', id: 'p1', x: 150, y: 785, data: { set: 2 } },
+      { type: 'pod', id: 'p2', x: 1115, y: 800, data: { set: 4 } }
+    ]
+  },
+  wonder: {
+    name: 'מרחב הסקרנות', dir: 'assets/wonder/', w: 1500, h: 844, sound: { chimes: .34, village: .16 }, depth: { y0: 430, k: .39 }, spawn: [430, 795],
+    walk: [
+      [[310, 835], [306, 776], [140, 684], [138, 650], [106, 602], [350, 622], [400, 640], [460, 654], [580, 634], [612, 622], [715, 600], [735, 590], [800, 590], [920, 594], [1040, 624], [1060, 635], [1120, 635], [1160, 628], [1190, 627], [1345, 672], [1225, 780], [1212, 835]],  // רצפת האבן
+      [[106, 604], [112, 582], [180, 564], [228, 537], [222, 517], [205, 497], [200, 486], [230, 476], [256, 468], [248, 482], [252, 500], [290, 510], [326, 515], [300, 530], [286, 552], [286, 590], [350, 624]],  // השביל השמאלי
+      [[1188, 628], [1236, 602], [1236, 560], [1206, 536], [1285, 518], [1295, 504], [1325, 503], [1315, 522], [1298, 536], [1298, 556], [1350, 577], [1385, 592], [1380, 636], [1345, 674]]  // השביל הימני
+    ],
+    blocks: [{ x: 834, y: 692, rx: 132, ry: 66 }, { x: 638, y: 688, rx: 46, ry: 16 }, { x: 601, y: 744, rx: 72, ry: 28 }, { x: 738, y: 792, rx: 68, ry: 28 }, { x: 944, y: 792, rx: 82, ry: 32 }, { x: 1060, y: 752, rx: 50, ry: 24 }, { x: 1016, y: 694, rx: 48, ry: 20 }, { x: 748, y: 664, rx: 54, ry: 18 }, { x: 915, y: 664, rx: 54, ry: 18 }],
+    front: [{ src: 'table.webp', x: 683.6, y: 585.8, w: 301.0, z: 700 }, { src: 'stool-a.webp', x: 591.6, y: 618.4, w: 92.6, z: 696 }, { src: 'pouf-a.webp', x: 532.8, y: 690.6, w: 136.8, z: 765 }, { src: 'stool-b.webp', x: 670.8, y: 691.8, w: 132.8, z: 805 }, { src: 'pouf-b.webp', x: 864.7, y: 726.7, w: 159.0, z: 817 }, { src: 'pouf-c.webp', x: 970.7, y: 650.4, w: 90.8, z: 710 }, { src: 'stool-c.webp', x: 1012.6, y: 654.5, w: 93.8, z: 770 }, { src: 'post-left.webp', x: 0.0, y: 529.3, w: 83.3, z: 676 }, { src: 'post-right.webp', x: 1407.4, y: 515.3, w: 92.6, z: 668 }, { src: 'shells-left.webp', x: 0.0, y: 670.8, w: 302.2, z: 843 }, { src: 'shells-right.webp', x: 1215.3, y: 654.5, w: 284.7, z: 843 }],
+    glints: [[641, 133, 9, 14], [829, 121, 9, 14], [1054, 161, 7, 10], [673, 259, 7, 10], [994, 217, 9, 14]], // הבדולחים
+    seats: [
+      { id: 's0', x: 638, y: 632, z: 698, size: 1, cushion: null },
+      { id: 's1', x: 601, y: 718, z: 767, size: 1, cushion: null },
+      { id: 's2', x: 738, y: 710, z: 807, size: 1, cushion: null },
+      { id: 's3', x: 944, y: 762, z: 819, size: 1, cushion: null },
+      { id: 's4', x: 1060, y: 674, z: 772, size: 1, cushion: null },
+      { id: 's5', x: 1014, y: 670, z: 712, size: 1, cushion: null },
+      { id: 's6', x: 746, y: 650, z: 680, size: 1, cushion: null },
+      { id: 's7', x: 915, y: 651, z: 680, size: 1, cushion: null }
+    ],
+    zones: [ // table: אזור שיחה פרטי סביב שולחן
+      { id: 'c1', name: 'שביל העלים', x: 215, y: 545, rx: 105, ry: 70, sign: [170, 635] },
+      { id: 'c2', name: 'שביל הערפל', x: 1280, y: 565, rx: 105, ry: 62, sign: [1325, 625] },
+      { id: 'c3', name: 'פינת הטלסקופ', x: 850, y: 605, rx: 125, ry: 20, sign: [862, 528] },
+      { id: 'c4', name: 'מסלול הגולות', x: 480, y: 672, rx: 85, ry: 36, sign: [515, 592] },
+      { id: 'circle', table: true, name: 'שולחן הסקרנות', x: 830, y: 722, rx: 310, ry: 112 }
+    ],
+    spots: [{ kind: 'homes', label: 'מגרש לבית', rect: [1330, 440, 165, 72], sign: [1412, 482] }],
+    fixed: [
+      { type: 'trails', id: 'trails', x: 365, y: 745, data: { to: ['village', 'workshop', 'glade'] } },
+      { type: 'trails', id: 'trails2', x: 1205, y: 705, data: { to: ['caves', 'dripstone', 'stream'] } },
+      { type: 'pod', id: 'p1', x: 560, y: 820, data: { set: 0 } },
+      { type: 'pod', id: 'p2', x: 1130, y: 810, data: { set: 3 } }
+    ]
+  },
   // מבני הכניסה. הצילומים נגזרו מצילומי הבתים ב-tools/rooms_inside.py
   club: {
     name: 'מועדון המפגשים', dir: 'assets/club/', w: 1500, h: 844, sound: { indoors: .3, village: .1 }, depth: { y0: 241, k: 0.33 }, spawn: [524, 809],
@@ -480,9 +552,9 @@ export const places = {
   waterfall: { name: 'המפל', sign: 'אל המפל', room: 'waterfall', to: ['stream', 'glade', 'village'] },
   caves: { name: 'המערות', sign: 'אל המערות', room: 'caves', to: ['dripstone', 'wonder', 'stream', 'village'] },
   tunnel: { name: 'המנהרה המוארת', sign: 'אל המנהרה המוארת', room: 'tunnel', to: ['caves', 'dripstone', 'glade'] },
-  dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: null, to: ['caves', 'stream', 'village'] },
+  dripstone: { name: 'מערת הנטיפים', sign: 'אל מערת הנטיפים', room: 'dripstone', about: 'מדורה ליד בריכה צלולה, מפל, וטיפות שנופלות מהתקרה.', to: ['caves', 'stream', 'village'] },
   glade: { name: 'קרחת היער', sign: 'אל קרחת היער', room: 'glade', to: ['workshop', 'stream', 'village'] },
-  wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: null, to: ['caves', 'workshop', 'village'] },
+  wonder: { name: 'מרחב הסקרנות', sign: 'אל מרחב הסקרנות', room: 'wonder', about: 'טלסקופ, צדפים ואבנים, ושולחן לשאלות גדולות.', to: ['caves', 'workshop', 'village'] },
   workshop: { name: 'סדנת היצירה', sign: 'אל סדנת היצירה', room: 'workshop', to: ['wonder', 'glade', 'village'] },
   club: { name: 'מועדון המפגשים', sign: 'אל המועדון', room: 'club', about: 'ערב, שרשראות אור ומפגשים עם חברים.', to: ['team', 'healing', 'village'] },
   team: { name: 'חדר ישיבות', sign: 'אל חדר הישיבות', room: 'team', about: 'כאן צוות הכפר קובע סדר יום ומחליט יחד.', to: ['club', 'healing', 'village'] },

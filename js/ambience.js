@@ -1,7 +1,7 @@
 // צלילי הרקע של כל מקום. בחדר: sound: { stream: .4 } כלומר קובץ מ-assets/sounds ועוצמה. הקבצים מחזוריים (tools/ambience.py, tools/scenes.py).
-const LEN = { stream: 44, village: 56, babble: 30, falls: 24, fire: 24, cave: 40, tunnel: 36, breeze: 32, craft: 32, indoors: 32 };
+const LEN = { stream: 44, village: 56, babble: 30, falls: 24, fire: 24, cave: 40, tunnel: 36, breeze: 32, craft: 32, indoors: 32, dripstone: 40, chimes: 36 };
 // לאיזה מחוון שייך כל צליל: ציפורים, מים, או צלילי המקום
-const KIND = { village: 'village', cave: 'village', tunnel: 'village', stream: 'stream', babble: 'stream', falls: 'stream' }, kind = k => KIND[k] || 'place';
+const KIND = { village: 'village', cave: 'village', tunnel: 'village', stream: 'stream', babble: 'stream', falls: 'stream', dripstone: 'stream' }, kind = k => KIND[k] || 'place';
 export function createAmbience(sound) {
   let out = null, want = {}, off = false, soft = false; const on = {}, data = {}, mix = { village: 50, stream: 50, place: 50 };
   try { off = localStorage.getItem('curio-quiet') === '1'; Object.assign(mix, JSON.parse(localStorage.getItem('curio-mix')) || {}); } catch {}
