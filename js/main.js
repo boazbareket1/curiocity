@@ -2,7 +2,7 @@ import { rooms, places, START } from '../data/rooms.js';
 import { beingHTML, skins, LOOKS, icons } from './art.js';
 import { createWorld } from './world.js'; import { createVoice } from './voice.js';
 import { connect, online } from './net/index.js'; import { objectTypes, addable } from './objects/index.js';
-import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createFinder } from './map.js';
+import { VERSION, env } from './config.js'; import { createHomes } from './homes.js'; import { createBoards } from './boards.js'; import { createTravel } from './travel.js'; import { createAmbience } from './ambience.js'; import { shareSheet } from './share.js'; import { createFinder } from './map.js';
 const $ = id => document.getElementById(id), rand = k => { const a = crypto.getRandomValues(new Uint8Array(k)); return Array.from(a, v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); };
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem('curio-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('curio-' + k, JSON.stringify(v)); } catch {} } };
 document.querySelectorAll('[data-i]').forEach(e => e.insertAdjacentHTML('afterbegin', icons[e.dataset.i]));
@@ -45,8 +45,8 @@ $('enter').onsubmit = async e => {
   try {
     net ||= await connect(); if (!house) { house = rand(20); try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {} }
     net.on({ peers: p => { others = p; refresh(); }, objects: l => world.syncObjects(l), signal: (f, sid, to, m) => to === self?.sid && voice.signal(f, sid, m), kicked: () => out('בעל הבית סגר עבורכם את הדלת.'), closed: v => { if (!info) return; info.closed = v; if (v && live && info.owner !== net.uid) out(CLOSED); }, link: ok => { $('off').hidden = ok || !live; }, error: x => { console.warn(x); toast('הפעולה לא נשמרה. נסו שוב.'); }, homes: l => homes.setList(l), items: (box, l) => homes.setItems(box, l), meta: m => { if (!live || !m || !info) return; info.meta = m; title(); if (rooms[m.scene] && m.scene !== world.roomId) teleport(m.scene); } });
-    homes.reset(); info = await net.open(house);
-    await Promise.all([travel.shut(), soon(rooms[scene()])]); $('gate').hidden = true; $('game').hidden = false; await land(scene()); live = true; await travel.open(info.meta); toast('נגיעה בקרקע כדי ללכת, נגיעה בכרית כדי לשבת.');
+    homes.reset(); boards.reset(); info = await net.open(house);
+    await Promise.all([travel.shut(), soon(rooms[scene()])]); $('gate').hidden = true; $('game').hidden = false; await land(scene()); live = true; await travel.open(info.meta); toast('נגיעה בקרקע כדי ללכת, נגיעה בכרית כדי לשבת. לוח המודעות ליד השער.'); boards.news(mem.get('ideas-seen') || 0).catch(() => {});
   } catch (x) { const shut = x.code === 'closed'; if (!shut) console.error(x); $('veil').hidden = true; $('veil').classList.remove('shut'); $('gate').hidden = false; $('game').hidden = true; net?.close?.().catch(() => {}); net = null; $('err').textContent = shut ? CLOSED : 'לא הצלחנו לנחות. בדקו את החיבור ונסו שוב.'; if (shut) { house = null; try { const u = new URL(location.href); u.searchParams.delete('h'); u.searchParams.delete('i'); history.replaceState(null, '', u); } catch {} } }
   $('go').disabled = false; $('go').textContent = house ? 'להיכנס לבית' : 'לפתוח בית חדש';
 };
@@ -68,12 +68,12 @@ async function teleport(to) {
 }
 async function go(h, to) { // מעבר לבית אחר, או חזרה אל מקום מסוים בכפר (to)
   if (moving) return; finder.left(); moving = true; closeSheet(); const from = house; if (rooms[to]) { soon(rooms[to]); ambience.play(rooms[to].sound); } await travel.shut();
-  const move = async (k, at) => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); info = await net.open(k); await land(rooms[at] && !info.meta ? at : scene()); live = true; };
+  const move = async (k, at) => { live = false; voice.closeAll(); await net.close(); house = k; homes.reset(); boards.reset(); info = await net.open(k); await land(rooms[at] && !info.meta ? at : scene()); live = true; };
   try { await move(h, to); } catch (e) { if (e.code !== 'closed') console.error(e); toast(e.code === 'closed' ? CLOSED : 'לא הצלחנו להגיע לשם. נסו שוב.'); try { await move(from); } catch (x) { console.error(x); } }
   try { const u = new URL(location.href); u.searchParams.set('h', house); history.replaceState(null, '', u); } catch {}
   await travel.open(info?.meta); moving = false;
 }
-async function out(msg) { finder.stop(); ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
+async function out(msg) { finder.stop(); ambience.play(); live = false; self = null; voice.stop(); micUI(); closeSheet(); boards.reset(); await net?.close().catch(() => {}); $('game').hidden = true; $('gate').hidden = false; $('err').textContent = msg || ''; }
 
 /* ---------- דמויות הדגמה, רק כשאין שרת ---------- */
 function demoBots(id) {
@@ -86,7 +86,7 @@ setInterval(() => { if (!self || online) return; for (const b of Object.values(b
 /* ---------- גיליון תחתון ---------- */
 const sheetEl = $('sheet'); let onClose = null;
 function closeSheet() { if (sheetEl.open) sheetEl.close(); }
-sheetEl.addEventListener('close', () => { $('sbody').textContent = ''; const f = onClose; onClose = null; f?.(); });
+sheetEl.addEventListener('close', () => { if (sheetEl.open) return; $('sbody').textContent = ''; const f = onClose; onClose = null; f?.(); });
 sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet(); }); $('sclose').onclick = closeSheet;
 function linkify(p, text) { let i = 0; for (const m of text.matchAll(/https:\/\/[^\s]+/g)) { p.append(text.slice(i, m.index)); const a = document.createElement('a'); a.href = m[0]; a.textContent = m[0]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dir = 'ltr'; p.append(a); i = m.index + m[0].length; } p.append(text.slice(i)); }
 function sheet({ title, text, links, media, body, actions = [], owned, onClose: oc }) {
@@ -99,7 +99,7 @@ function sheet({ title, text, links, media, body, actions = [], owned, onClose: 
   onClose = oc || null; if (!sheetEl.open) sheetEl.showModal();
 }
 const say = t => patch({ say: { text: String(t).slice(0, 160), t: Date.now() } });
-const app = { warm: id => { if (rooms[id] && !navigator.connection?.saveData) travel.warm(rooms[id].dir + 'scene.webp'); }, sheet, say, teleport, toast, homes: () => homes.open() };
+const app = { warm: id => { if (rooms[id] && !navigator.connection?.saveData) travel.warm(rooms[id].dir + 'scene.webp'); }, sheet, say, teleport, toast, homes: () => homes.open(), boards: () => boards.open() };
 
 /* ---------- סרגל הפעולות ---------- */
 function micUI() { const b = $('mic'); b.innerHTML = voice.on ? icons.mic : icons.micOff; b.append(Object.assign(document.createElement('span'), { textContent: voice.on ? 'פתוח' : 'מושתק' })); b.setAttribute('aria-pressed', voice.on); b.setAttribute('aria-label', voice.on ? 'להשתיק את המיקרופון' : 'לפתוח את המיקרופון'); }
@@ -146,6 +146,7 @@ $('invite').onclick = () => {
 $('leave').onclick = () => rooms[world.roomId]?.home ? homes.spot('exit') : out(); // מהבית יוצאים לכל מקום בכפר
 const place = (type, data) => net.addObject({ id: 'o' + rand(12), type, ...spot(), data, by: net.uid, byName: self.name, t: Date.now() });
 const homes = createHomes({ out: () => out(), net: () => net, info: () => info, house: () => house, name: () => me.name, inHome: () => !!rooms[world.roomId]?.home, village: () => mem.get('village'), world, sheet, closeSheet, form, toast, go, rand, place, wanted: new URLSearchParams(location.search).get('i'), share: o => info.closed ? reopen() : online ? shareSheet(app, { ...o, url: linkTo(house, o.item) }) : toast('זו הדגמה. שיתוף יעבוד באתר עצמו.') });
+const boards = createBoards({ net: () => net, info: () => info, name: () => me.name, sheet, form, toast, rand, linkify, seen: t => mem.set('ideas-seen', t) });
 
 /* ---------- מי בחדר ובדיקת קול ---------- */
 let listOpen = false; const words = { connected: 'הקול מחובר', connecting: 'מתחבר…', new: 'מתחבר…', none: 'מתחבר…', disconnected: 'החיבור נקטע, מנסה שוב', failed: 'אין חיבור קול ברשת הזאת', closed: 'מנותק' };

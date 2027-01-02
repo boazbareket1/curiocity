@@ -110,10 +110,10 @@ export function createFinder(c) {
   function visit(t, p, way, i) {
     return new Promise(done => {
       const k = way[i], r = rooms[places[k].room], spots = r.zones.filter(z => z.name && z.id !== 'circle'), z = spots[Math.floor(Math.random() * spots.length)]; let timer;
-      const end = v => { clearTimeout(timer); t.next = t.hold = null; bar.hidden = true; done(v); }, say = el('p', { textContent: (places[k].about ? places[k].about + ' ' : '') }), note = el('small', { textContent: 'ממשיכים לבד עוד רגע. נגיעה בקרקע עוצרת, ואפשר לטייל.' });
+      const end = v => { clearTimeout(timer); t.next = t.hold = null; bar.hidden = true; done(v); }, next = nameOf(way[i + 1]), say = el('p', { textContent: (places[k].about ? places[k].about + ' ' : '') + 'עוד רגע ממשיכים אל ' + next + '.' });
       const b = (cls, text, run) => el('button', { type: 'button', className: cls, textContent: text, onclick: run });
-      bar.replaceChildren(el('h3', { textContent: `תחנה ${i + 1} מתוך ${way.length - 1}: ${r.name}` }), say, note, el('div', {}, b('on', 'להמשיך אל ' + nameOf(way[i + 1]), () => end('next')), b('', 'ישר אל ' + p.name, () => end('straight')), b('', 'להישאר כאן', () => stop()))); bar.hidden = false;
-      t.next = () => end('stop'); t.hold = () => { clearTimeout(timer); t.hold = null; note.textContent = 'מטיילים בקצב שלכם. כשתרצו, ממשיכים.'; };
+      bar.replaceChildren(el('h3', { textContent: `תחנה ${i + 1} מתוך ${way.length - 1}: ${r.name}` }), say, el('div', {}, b('on', 'להמשיך', () => end('next')), b('', 'ישר אל ' + p.name, () => end('straight')), b('', 'להישאר כאן', () => stop()))); bar.hidden = false;
+      t.next = () => end('stop'); t.hold = () => { clearTimeout(timer); t.hold = null; say.textContent = 'מטיילים בקצב שלכם. כשתרצו, ממשיכים אל ' + next + '.'; };
       const on = () => { timer = setTimeout(() => { if (document.querySelector('dialog[open]')) t.hold?.(); else if (t.hold) end('next'); }, 4500); };
       if (z) c.world.goTo(z.x, z.y, () => { if (trip === t && t.hold) on(); }, 9000); else on();
     });

@@ -35,7 +35,7 @@ with sync_playwright() as p:
         still(A); A.wait_for_timeout(8000); print('מסלול:', stops); check('ההרפתקה עוברת בשתיים או שלוש תחנות', len(set(stops)) in (3, 4) and stops[-1] == 'tunnel'); check('ומגיעה עד החבר', near(A, nid) and A.locator('#quest').is_hidden())
     if '2' in PART:
         to(A, 'clearing'); seek(A, 'יואב'); A.locator('.found-list li', has_text='במנהרה').locator('button').click(); A.click('.wander'); A.wait_for_selector('#quest:not([hidden])', timeout=20000); still(A); first = room(A)
-        A.mouse.click(195, 470); A.wait_for_timeout(14000); A.evaluate("document.querySelector('#sheet').close()"); check('נגיעה בקרקע עוצרת את ההמשך', room(A) == first and A.locator('#quest').is_visible()); to(N, 'glade')
+        A.mouse.click(*A.evaluate("(()=>{for(let y=300;y<560;y+=12)for(let x=90;x<300;x+=12){const e=document.elementFromPoint(x,y);if(e&&(e.className==='layer'||e.className==='bg'))return [x,y]}})()")); A.wait_for_timeout(14000); A.evaluate("document.querySelector('#sheet').close()"); check('נגיעה בקרקע עוצרת את ההמשך', room(A) == first and A.locator('#quest').is_visible()); to(N, 'glade')
         A.bring_to_front(); A.locator('#quest button', has_text='ישר').click(); A.wait_for_function('__curio.world.roomId==="glade"', timeout=20000); still(A); A.wait_for_timeout(8000); check('החבר עבר מקום, ומגיעים אליו', near(A, nid))
         seek(A, 'יואב'); A.locator('.found-list li', has_text='לידכם').locator('button').click(); A.click('.wander'); A.wait_for_selector('#quest:not([hidden])', timeout=20000); still(A); A.locator('#quest button', has_text='להישאר').click(); A.wait_for_timeout(300); check('אפשר לעצור באמצע', A.locator('#quest').is_hidden() and not A.evaluate('__curio.finder.trip'))
     if '3' in PART:

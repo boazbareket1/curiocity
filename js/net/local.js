@@ -1,12 +1,12 @@
 // רשת מקומית: לשוניות באותו דפדפן רואות זו את זו. בלי שרת.
 export default async function () {
   const uid = (() => { const k = 'curio-uid'; try { let v = sessionStorage.getItem(k); if (!v) sessionStorage.setItem(k, v = 'u' + Math.random().toString(36).slice(2, 10)); return v; } catch { return 'u' + Math.random().toString(36).slice(2, 10); } })();
-  let ch = null, house, room, state, peers = {}, seen = {}, cb = {}, mem = {}, beat, meta;
+  let boardCb = null, ch = null, house, room, state, peers = {}, seen = {}, cb = {}, mem = {}, beat, meta;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)) ?? mem[k]; } catch { return mem[k]; } }, set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const post = m => { try { ch?.postMessage({ ...m, from: uid }); } catch {} };
   const key = () => `curio-${house}-${room}`, objs = () => Object.values(store.get(key()) || {});
   const H = h => store.get('curio-house-' + h) || {}, put = (h, f) => { const d = H(h); f(d); store.set('curio-house-' + h, d); if (h === house) { push(); post({ k: 'sync' }); } };
-  function push() { const d = H(house); cb.closed?.(!!d.closed); cb.meta?.(d.meta || null); cb.homes?.(d.homes || {}); cb.items?.('shared', Object.values(d.shared || {})); cb.items?.('private', store.get('curio-own-' + house) === uid ? Object.values(d.private || {}) : []); }
+  function push() { const d = H(house); boardCb?.(d.board || {}); cb.closed?.(!!d.closed); cb.meta?.(d.meta || null); cb.homes?.(d.homes || {}); cb.items?.('shared', Object.values(d.shared || {})); cb.items?.('private', store.get('curio-own-' + house) === uid ? Object.values(d.private || {}) : []); }
   const tell = () => cb.peers?.({ ...peers }), here = () => post({ k: 'here', room, state });
   function got({ data: m }) {
     if (m.k === 'here') { if (m.room !== room) { if (peers[m.from]) { delete peers[m.from]; tell(); } return; } const fresh = !peers[m.from]; peers[m.from] = m.state; seen[m.from] = Date.now(); if (fresh) here(); tell(); }
@@ -46,6 +46,10 @@ export default async function () {
     async removeItem(box, id) { put(house, d => { delete d[box]?.[id]; delete d.media?.[box + id]; }); },
     async media(box, id) { return H(house).media?.[box + id] || null; },
     account: () => ({ google: true, email: '' }), async google() { return 'linked'; },
+    watchBoard(f) { boardCb = f; setTimeout(push); return () => { boardCb = null; }; },
+    async addPost(b, o) { put(house, d => { ((d.board ||= {})[b] ||= {})[o.id] = o; }); }, async removePost(b, id) { put(house, d => { delete d.board?.[b]?.[id]; }); },
+    async sendIdea(o) { const all = store.get('curio-ideas') || {}; (all[uid] ||= {})[o.id] = o; store.set('curio-ideas', all); }, async removeIdea(by, id) { const all = store.get('curio-ideas') || {}; delete all[by]?.[id]; store.set('curio-ideas', all); },
+    async myIdeas() { return store.get('curio-ideas')?.[uid] || {}; }, async allIdeas() { return store.get('curio-keeper') === uid ? store.get('curio-ideas') || {} : null; },
     canClose: true, async setClosed(v) { put(house, d => { d.closed = v; }); },
     async kick(id) { post({ k: 'kick', to: id }); }
   };
