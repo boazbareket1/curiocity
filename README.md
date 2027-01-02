@@ -15,6 +15,7 @@
 | `js/share.js` | גלויה, וואטסאפ, קישור וקוד לסריקה |
 | `js/travel.js` | המעבר דרך השיחים |
 | `js/media.js` | הקטנת תמונות והצגת סרטונים |
+| `js/radio.js` | הרדיו של הבית: תחנות, ווליום ומוזיקה מהמכשיר |
 | `js/fx.js` | אש, אבק אור ונצנוצי מים |
 | `assets/` | הצילום, החלקים שנגזרו ממנו והדמויות |
 | `tools/` | הקוד שפיסל את הדמויות ב-Blender וגזר את הספסלים |
@@ -39,7 +40,8 @@
 
 | גרסה | commit |
 |---|---|
-| 0.13.0, מעבר בנגיעה אחת בשלט וצליל לכל מקום | הנוכחית |
+| 0.14.0, רדיו בבתים | הנוכחית |
+| 0.13.0, מעבר בנגיעה אחת בשלט וצליל לכל מקום | `15ec895` |
 | 0.12.0, הדבקת צילום מסך ועריכת פריטים בבית | `2b71195` |
 | 0.11.0, סדנת היצירה | `89ba098` |
 | 0.10.0, המנהרה המוארת ומעבר זורם יותר | `130107c` |
@@ -67,4 +69,4 @@
 
 ## קרדיטים לצלילים
 
-הקלטת הנחל: gluckose, [Freesound 333987](https://freesound.org/people/gluckose/sounds/333987/), CC0. ציפורי הרקע: kvgarlic, [Freesound 156826](https://freesound.org/people/kvgarlic/sounds/156826/), CC0. שתיהן נלקחו מפרויקט [Blanket](https://github.com/rafaelmardojai/blanket). קריאות ציפורי הג'ונגל נוצרו בקוד (`tools/birds.py`), וגם צלילי המקומות: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית (`tools/scenes.py`).
+הקלטת הנחל: gluckose, [Freesound 333987](https://freesound.org/people/gluckose/sounds/333987/), CC0. ציפורי הרקע: kvgarlic, [Freesound 156826](https://freesound.org/people/kvgarlic/sounds/156826/), CC0. שתיהן נלקחו מפרויקט [Blanket](https://github.com/rafaelmardojai/blanket). קריאות ציפורי הג'ונגל נוצרו בקוד (`tools/birds.py`), וגם צלילי המקומות: פכפוך, מפל, אש, מערה, מנהרה, רוח, סדנה ובית (`tools/scenes.py`), ותחנות הרדיו: חליל, ציפורים, נבל ופד (`tools/radio_sounds.py`).
